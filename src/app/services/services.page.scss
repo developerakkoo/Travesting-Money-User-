@@ -1,0 +1,1548 @@
+/* Travesting Money Services Page - Professional Theme */
+
+/* Header Section */
+.services-header {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  border: 2px solid rgba(59, 130, 246, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.services-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+  z-index: 1;
+}
+
+.header-content {
+  position: relative;
+  z-index: 2;
+}
+
+.header-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #1e40af;
+  margin-bottom: 1rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-subtitle {
+  font-size: 1.125rem;
+  color: #475569;
+  font-weight: 500;
+  line-height: 1.6;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Plan Toggle */
+.plan-toggle-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 3rem;
+}
+
+.plan-toggle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #ffffff;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 2px solid rgba(59, 130, 246, 0.2);
+}
+
+.toggle-label {
+  font-weight: 600;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.save-badge {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-left: 0.5rem;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #e2e8f0;
+  transition: 0.3s;
+  border-radius: 30px;
+  border: 2px solid #cbd5e1;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 2px;
+  bottom: 2px;
+  background: #ffffff;
+  transition: 0.3s;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+  border-color: #1e40af;
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(30px);
+}
+
+/* Section Headers */
+.section-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 0.75rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.section-subtitle {
+  font-size: 1.125rem;
+  color: #64748b;
+  font-weight: 500;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Active Services Section */
+.active-services-section {
+  margin-bottom: 4rem;
+}
+
+.active-services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+/* Service Cards */
+.service-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: 2px solid #e2e8f0;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #10b981, #d97706);
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.service-card.active {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #ffffff 0%, rgba(16, 185, 129, 0.02) 100%);
+}
+
+.service-card.premium {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #ffffff 0%, rgba(217, 119, 6, 0.02) 100%);
+}
+
+.service-card.purchased {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #ffffff 0%, rgba(16, 185, 129, 0.02) 100%);
+}
+
+.service-card.locked {
+  background: #f8f9fa;
+  border-color: #e2e8f0;
+  opacity: 0.6;
+  position: relative;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(2px);
+    z-index: 1;
+  }
+  
+  .service-name {
+    color: #6b7280;
+  }
+  
+  .service-description {
+    color: #9ca3af;
+  }
+  
+  .service-icon ion-icon {
+    color: #9ca3af;
+  }
+  
+  .service-details {
+    opacity: 0.7;
+  }
+  
+  .service-features {
+    opacity: 0.7;
+  }
+  
+  .service-actions {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+/* Service Header */
+.service-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.service-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+  border-radius: 50%;
+  border: 2px solid rgba(59, 130, 246, 0.2);
+}
+
+.service-icon ion-icon {
+  color: #1e40af;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.service-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.status-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.status-active {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.status-expired {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+.status-pending {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+/* Service Content */
+.service-content {
+  margin-bottom: 1.5rem;
+}
+
+.service-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 0.75rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.service-description {
+  color: #64748b;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.service-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.detail-item ion-icon {
+  font-size: 1rem;
+}
+
+.service-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.feature-tag {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+  color: #1e40af;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+/* Service Actions */
+.service-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Badges */
+.premium-badge, .purchased-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.premium-badge {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: white;
+}
+
+.purchased-badge {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+/* Service Pricing */
+.service-pricing {
+  margin-bottom: 1.5rem;
+}
+
+.pricing-display {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.currency {
+  font-size: 1.125rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.amount {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1e40af;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.period {
+  font-size: 1rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Original Price Display */
+.original-price {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(239, 68, 68, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.original-text {
+  color: #64748b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.original-amount {
+  color: #dc2626;
+  font-weight: 600;
+  text-decoration: line-through;
+  font-size: 0.875rem;
+}
+
+/* GST Information */
+.gst-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(59, 130, 246, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.gst-text {
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.gst-amount {
+  color: #1e40af;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+/* Total with GST */
+.total-with-gst {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+  border-radius: 12px;
+  border: 2px solid rgba(16, 185, 129, 0.3);
+  margin-top: 0.5rem;
+}
+
+.total-text {
+  color: #059669;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.total-amount {
+  color: #059669;
+  font-weight: 800;
+  font-size: 1.125rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Subscription Summary */
+.subscription-summary {
+  margin-top: 2rem;
+}
+
+.summary-card {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+  border-radius: 20px;
+  padding: 2rem;
+  border: 2px solid rgba(59, 130, 246, 0.2);
+}
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.summary-header h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e40af;
+  margin: 0;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.summary-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  border: 1px solid rgba(59, 130, 246, 0.1);
+}
+
+.summary-label {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.service-billing-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid rgba(59, 130, 246, 0.1);
+}
+
+.billing-header {
+  margin-bottom: 1rem;
+}
+
+.billing-header h4 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1e40af;
+  margin: 0;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.billing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.billing-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  border: 1px solid rgba(59, 130, 246, 0.1);
+  transition: all 0.3s ease;
+}
+
+.billing-item:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(59, 130, 246, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.billing-service-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  font-weight: 500;
+  color: #1e293b;
+  font-size: 0.9375rem;
+}
+
+.billing-date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: #1e40af;
+  font-size: 0.875rem;
+}
+
+.summary-value {
+  color: #1e40af;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.savings {
+  color: #10b981;
+  font-weight: 700;
+}
+
+/* Available Services */
+.available-services-section {
+  margin-bottom: 4rem;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+}
+
+/* Purchase Modal */
+.purchase-modal-content {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.service-summary {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  padding: 2rem 0;
+  border-bottom: 2px solid #e2e8f0;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.02) 0%, rgba(16, 185, 129, 0.02) 100%);
+  border-radius: 20px;
+  margin: 0 -1rem 2.5rem -1rem;
+  padding: 2rem 1rem;
+}
+
+.service-icon-large {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-success) 100%);
+  border-radius: 50%;
+  margin-bottom: 1.5rem;
+  border: 4px solid rgba(59, 130, 246, 0.1);
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.2);
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-success) 100%);
+    border-radius: 50%;
+    z-index: -1;
+    opacity: 0.3;
+  }
+}
+
+.service-icon-large ion-icon {
+  color: white;
+  font-size: 3rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.service-summary h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-success) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.service-summary p {
+  color: #64748b;
+  line-height: 1.7;
+  font-weight: 500;
+  font-size: 1.1rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Plan Selection */
+.plan-selection {
+  margin-bottom: 2.5rem;
+}
+
+.plan-selection h3 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-success) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 2rem;
+  text-align: center;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.plan-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.plan-option {
+  background: #ffffff;
+  border: 3px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 2rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  &:hover {
+    border-color: var(--ion-color-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(59, 130, 246, 0.15);
+    
+    &::before {
+      opacity: 1;
+    }
+  }
+  
+  &.selected {
+    border-color: var(--ion-color-primary);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+    box-shadow: 0 12px 40px rgba(59, 130, 246, 0.25);
+    transform: translateY(-2px);
+    
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+.plan-header {
+  position: relative;
+  z-index: 1;
+}
+
+.plan-header h4 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ion-color-primary);
+  margin-bottom: 1.5rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.plan-price {
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.plan-price .currency {
+  font-size: 1.25rem;
+  color: #64748b;
+  font-weight: 700;
+  vertical-align: top;
+}
+
+.plan-price .amount {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--ion-color-primary);
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1;
+}
+
+.plan-price .period {
+  font-size: 1rem;
+  color: #64748b;
+  font-weight: 600;
+  margin-left: 0.25rem;
+}
+
+.save-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: linear-gradient(135deg, var(--ion-color-success) 0%, var(--ion-color-warning) 100%);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.plan-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 1;
+}
+
+.plan-features .feature {
+  color: #64748b;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &::before {
+    content: '✓';
+    color: var(--ion-color-success);
+    font-weight: 900;
+    margin-right: 0.5rem;
+  }
+}
+
+/* Purchase Total */
+.purchase-total {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 2.5rem;
+  border: 3px solid rgba(59, 130, 246, 0.2);
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.1);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(59,130,246,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+  }
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 2px solid rgba(59, 130, 246, 0.15);
+  font-weight: 700;
+  font-size: 1.1rem;
+  position: relative;
+  z-index: 1;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &:first-child {
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+}
+
+.total-amount {
+  color: var(--ion-color-primary);
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.savings {
+  color: var(--ion-color-success);
+  font-weight: 800;
+  font-size: 1.1rem;
+  
+  &::before {
+    content: '💰 ';
+    margin-right: 0.25rem;
+  }
+}
+
+/* Pricing Breakdown */
+.pricing-breakdown {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 2.5rem;
+  border: 3px solid rgba(59, 130, 246, 0.2);
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.1);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(59,130,246,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1e40af;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 2px solid rgba(59, 130, 246, 0.15);
+  font-weight: 600;
+  font-size: 1rem;
+  position: relative;
+  z-index: 1;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &.total {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: #059669;
+    padding-top: 1.5rem;
+    border-top: 2px solid rgba(16, 185, 129, 0.3);
+    margin-top: 0.5rem;
+  }
+  
+  span:first-child {
+    color: #475569;
+  }
+  
+  span:last-child {
+    color: #1e40af;
+    font-weight: 700;
+  }
+  
+  &.total span:last-child {
+    color: #059669;
+    font-weight: 800;
+    font-size: 1.5rem;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+}
+
+/* Purchase Actions */
+.purchase-actions {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.purchase-actions ion-button {
+  --border-radius: 20px;
+  --padding-start: 3rem;
+  --padding-end: 3rem;
+  --padding-top: 1.25rem;
+  --padding-bottom: 1.25rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(59, 130, 246, 0.4);
+  }
+  
+  &:disabled {
+    opacity: 0.7;
+    transform: none;
+  }
+  
+  ion-spinner {
+    margin-right: 0.5rem;
+  }
+  
+  ion-icon {
+    font-size: 1.25rem;
+    margin-right: 0.5rem;
+  }
+}
+
+/* Modal Header Enhancement */
+ion-modal ion-header {
+  background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-success) 100%);
+  
+  ion-toolbar {
+    --background: transparent;
+    --color: white;
+    
+    ion-title {
+      font-weight: 800;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    ion-button {
+      --color: white;
+      --background: rgba(255, 255, 255, 0.2);
+      --border-radius: 50%;
+      --padding-start: 12px;
+      --padding-end: 12px;
+      --padding-top: 12px;
+      --padding-bottom: 12px;
+      
+      &:hover {
+        --background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+      }
+      
+      ion-icon {
+        font-size: 1.25rem;
+      }
+    }
+  }
+}
+
+/* Modal Content Enhancement */
+ion-modal ion-content {
+  --background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  
+  &::part(scroll) {
+    padding: 2rem 0;
+  }
+}
+
+/* Responsive Modal */
+@media (max-width: 768px) {
+  ion-content.ion-padding {
+    --padding-start: 16px;
+    --padding-end: 16px;
+  }
+
+  .active-services-section {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    margin: 0 auto;
+  }
+
+  .active-services-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .service-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto;
+    padding: 1.5rem;
+    box-sizing: border-box;
+  }
+
+  .purchase-modal-content {
+    padding: 0 0.5rem;
+  }
+  
+  .service-summary {
+    margin: 0 -0.5rem 2rem -0.5rem;
+    padding: 1.5rem 0.5rem;
+  }
+  
+  .service-icon-large {
+    width: 80px;
+    height: 80px;
+    
+    ion-icon {
+      font-size: 2.5rem;
+    }
+  }
+  
+  .service-summary h2 {
+    font-size: 1.75rem;
+  }
+  
+  .plan-options {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .plan-option {
+    padding: 1.5rem 1rem;
+  }
+  
+  .plan-header h4 {
+    font-size: 1.25rem;
+  }
+  
+  .plan-price .amount {
+    font-size: 2rem;
+  }
+  
+  .purchase-total {
+    padding: 1.5rem;
+  }
+  
+  .purchase-actions ion-button {
+    --padding-start: 2rem;
+    --padding-end: 2rem;
+    --padding-top: 1rem;
+    --padding-bottom: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  ion-content.ion-padding {
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
+
+  .active-services-section {
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .active-services-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .service-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto;
+    padding: 1rem;
+    border-radius: 16px;
+    box-sizing: border-box;
+  }
+
+  .service-summary {
+    padding: 1rem 0.5rem;
+  }
+  
+  .service-summary h2 {
+    font-size: 1.5rem;
+  }
+  
+  .plan-selection h3 {
+    font-size: 1.5rem;
+  }
+  
+  .plan-option {
+    padding: 1rem;
+  }
+  
+  .plan-price .amount {
+    font-size: 1.75rem;
+  }
+  
+  .purchase-total {
+    padding: 1rem;
+  }
+  
+  .total-row {
+    font-size: 1rem;
+    
+    &:first-child {
+      font-size: 1.1rem;
+    }
+  }
+  
+  .total-amount {
+    font-size: 1.25rem;
+  }
+}
+
+/* KYC Modal Styles */
+.kyc-modal-content {
+  text-align: center;
+  padding: 1rem;
+}
+
+.kyc-header {
+  margin-bottom: 2rem;
+  
+  ion-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+  
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e40af;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+.service-info {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px solid #e2e8f0;
+  
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: #64748b;
+    margin-bottom: 1rem;
+  }
+  
+  .pricing-info {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem;
+    
+    .price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #059669;
+    }
+    
+    .period {
+      color: #64748b;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+.kyc-info {
+  text-align: left;
+  background: #fef3c7;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px solid #f59e0b;
+  
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #92400e;
+    margin-bottom: 1rem;
+  }
+  
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    
+    li {
+      color: #92400e;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+.kyc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  
+  ion-button {
+    margin: 0;
+  }
+}
+
+/* KYC Verification Modal Styles */
+.kyc-verification-content {
+  text-align: center;
+  padding: 1rem;
+}
+
+.verification-start {
+  .verification-header {
+    margin-bottom: 2rem;
+    
+    ion-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 0.5rem;
+    }
+    
+    p {
+      color: #64748b;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+  }
+  
+  .verification-info {
+    text-align: left;
+    background: #f0f9ff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid #0ea5e9;
+    
+    h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #0c4a6e;
+      margin-bottom: 1rem;
+    }
+    
+    ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      
+      li {
+        color: #0c4a6e;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+.verification-progress {
+  .progress-header {
+    margin-bottom: 1.5rem;
+    
+    ion-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e40af;
+      margin-bottom: 0.5rem;
+    }
+  }
+  
+  p {
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+  
+  .session-info {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    font-family: monospace;
+    word-break: break-all;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .status-message {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+}
+
+.verification-complete {
+  ion-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #059669;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: #64748b;
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+.error-message {
+  ion-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+  }
+  
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #dc2626;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: #64748b;
+    margin-bottom: 1.5rem;
+  }
+}
+
+.services-segment {
+  margin: 2.5rem 0;
+  ion-segment {
+    --background: #f1f5f9;
+    border-radius: 999px;
+    padding: 4px;
+
+    ion-segment-button {
+      --background: transparent;
+      --color: var(--ion-color-medium);
+      --indicator-color: var(--ion-color-primary);
+      --indicator-height: 100%;
+      --indicator-border-radius: 999px;
+      text-transform: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+
+      &.segment-button-checked {
+        --color: #fff;
+      }
+    }
+  }
+}
+
+.empty-state {
+  margin: 3rem 0;
+  text-align: center;
+  padding: 3rem 2rem;
+  background: rgba(241, 245, 249, 0.6);
+  border-radius: 20px;
+  border: 1px dashed rgba(148, 163, 184, 0.6);
+
+  ion-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ion-color-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.courses-section {
+  margin-bottom: 4rem;
+
+  .service-card {
+    border-left: 4px solid rgba(251, 191, 36, 0.6);
+  }
+
+  .service-actions ion-button[color="warning"] {
+    --background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    --box-shadow: 0 10px 24px rgba(245, 158, 11, 0.35);
+  }
+}

@@ -1,0 +1,1379 @@
+// Past History Page Styling - Travesting Money Theme
+.past-history-content {
+  --background: var(--ion-color-light);
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+}
+
+// Loading State
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+  text-align: center;
+  
+  ion-spinner {
+    width: 48px;
+    height: 48px;
+    --color: var(--ion-color-primary);
+    margin-bottom: 16px;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 16px;
+    margin: 0;
+  }
+}
+
+// Past History Container
+.past-history-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// Stock Recommendations Section
+.recommendations-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+
+  .controls-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    background: white;
+    padding: 1.25rem;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+
+    ion-searchbar {
+      flex: 1 1 260px;
+      --background: #f8f9fa;
+      --border-radius: 12px;
+      --box-shadow: none;
+      --placeholder-color: var(--ion-color-medium);
+    }
+
+    ion-button {
+      --padding-start: 0.75rem;
+      --padding-end: 0.75rem;
+      --padding-top: 0.5rem;
+      --padding-bottom: 0.5rem;
+      font-weight: 600;
+      text-transform: none;
+      flex: 0 0 auto;
+    }
+
+    .month-filter {
+      flex: 1 1 220px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      ion-item {
+        flex: 1 1 auto;
+        --background: #f8f9fa;
+        --min-height: 100%;
+        --padding-start: 0.75rem;
+        --padding-end: 0.75rem;
+        --inner-padding-start: 0;
+        --inner-padding-end: 0;
+        --inner-padding-top: 0;
+        --inner-padding-bottom: 0;
+        border-radius: 12px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+      }
+
+      ion-select {
+        width: 100%;
+        font-weight: 600;
+      }
+    }
+
+    .sort-controls {
+      flex: 1 1 260px;
+      display: flex;
+      justify-content: flex-end;
+
+      ion-segment-wrapper {
+        width: 100%;
+      }
+
+      ion-segment {
+        width: 100%;
+        --background: #f1f5f9;
+        border-radius: 999px;
+        padding: 4px;
+
+        ion-segment-button {
+          --background: transparent;
+          --color: var(--ion-color-medium);
+          --indicator-color: var(--ion-color-primary);
+          --indicator-height: 100%;
+          --indicator-border-radius: 999px;
+          font-weight: 600;
+          text-transform: none;
+          font-size: 0.9rem;
+
+          &.segment-button-checked {
+            --color: #fff;
+          }
+        }
+      }
+    }
+
+    @media (max-width: 992px) {
+      gap: 0.75rem;
+      padding: 1rem;
+
+      ion-searchbar {
+        flex: 1 1 100%;
+      }
+
+      .month-filter {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+
+        ion-item {
+          flex: 1 1 100%;
+        }
+
+        ion-button {
+          flex: 0 0 auto;
+        }
+      }
+
+      .sort-controls {
+        flex: 1 1 100%;
+        justify-content: center;
+
+        ion-segment {
+          max-width: 100%;
+        }
+      }
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1rem;
+
+      ion-searchbar {
+        flex: 1 1 100%;
+      }
+
+      ion-button {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .sort-controls {
+        width: 100%;
+        justify-content: center;
+
+        ion-segment-wrapper {
+          width: 100%;
+        }
+
+        ion-segment {
+          width: 100%;
+        }
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sort-controls {
+        overflow-x: auto;
+        justify-content: flex-start;
+
+        ion-segment-wrapper,
+        ion-segment {
+          width: auto;
+          min-width: 320px;
+        }
+
+        ion-segment {
+          padding: 4px 6px;
+        }
+      }
+    }
+
+    @media (max-width: 480px) {
+      gap: 0.75rem;
+
+      ion-searchbar {
+        --padding-start: 0.5rem;
+        --padding-end: 0.5rem;
+      }
+
+      ion-button {
+        font-size: 0.85rem;
+        --padding-top: 0.6rem;
+        --padding-bottom: 0.6rem;
+      }
+
+      .sort-controls {
+        ion-segment {
+          ion-segment-button {
+            font-size: 0.8rem;
+            --padding-start: 0.75rem;
+            --padding-end: 0.75rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+.recommendations-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  
+  h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--ion-color-dark);
+    margin: 0 0 1rem 0;
+    background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-success) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 1.1rem;
+    margin: 0;
+    line-height: 1.6;
+  }
+  
+  ion-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    
+    ion-icon {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.recommendation-card {
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: none;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  width: 100%;
+  
+  &.action-buy {
+    border-left: 4px solid var(--ion-color-success);
+  }
+  
+  &.action-sell {
+    border-left: 4px solid var(--ion-color-danger);
+  }
+  
+  &.action-hold {
+    border-left: 4px solid var(--ion-color-warning);
+  }
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  }
+  
+  ion-card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+    padding: 1.5rem;
+  }
+  
+  ion-card-content {
+    padding: 1.5rem;
+  }
+}
+
+.recommendation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.stock-info {
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--ion-color-dark);
+    margin: 0 0 0.5rem 0;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+}
+
+.action-indicator {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.5rem 1rem;
+  
+  ion-icon {
+    margin-right: 0.5rem;
+  }
+}
+
+// Action Details Table (Desktop)
+.action-details-table {
+  margin: 16px 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  background: white;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  max-width: 100%;
+  display: block !important;
+  position: relative;
+  
+  @media (max-width: 768px) {
+    display: none !important;
+  }
+  
+  table {
+    width: auto;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    display: table;
+    margin: 0;
+    table-layout: auto;
+    
+    thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      
+      th {
+        padding: 12px 8px;
+        text-align: left !important;
+        color: white;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        
+        &:first-child {
+          border-top-left-radius: 12px;
+        }
+        
+        &:last-child {
+          border-top-right-radius: 12px;
+        }
+      }
+    }
+    
+    tbody {
+      tr {
+        background: white;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          background: #f8f9ff;
+          transform: translateY(-1px);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        &:nth-child(even) {
+          background: #fafbff;
+        }
+        
+        td {
+          padding: 12px 8px;
+          border: none;
+          border-bottom: 1px solid #e8ecf7;
+          color: #2c3e50;
+          font-weight: 500;
+          text-align: left !important;
+          
+          // Exchange column
+          &:first-child {
+            font-weight: 600;
+            color: #3498db;
+            background: rgba(52, 152, 219, 0.05);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+          }
+          
+          // Action column
+          &:nth-child(2) {
+            font-weight: 600;
+            color: #667eea;
+          }
+          
+          // Date and Time columns
+          &:nth-child(3), &:nth-child(4) {
+            color: #7f8c8d;
+            font-size: 13px;
+          }
+          
+          // Entry Price column
+          &:nth-child(5) {
+            color: #27ae60;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+          }
+          
+          // Total Returns column
+          &:nth-child(6) {
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            
+            &.positive {
+              color: #27ae60;
+              background: rgba(39, 174, 96, 0.1);
+            }
+            
+            &.negative {
+              color: #e74c3c;
+              background: rgba(231, 76, 60, 0.1);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Mobile Row Layout
+.action-details-mobile {
+  display: none;
+  
+  @media (max-width: 768px) {
+    display: block;
+    margin: 16px 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 12px;
+    
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e8ecf7;
+      
+      &:last-child {
+        border-bottom: none;
+      }
+      
+      .detail-label {
+        font-weight: 600;
+        font-size: 13px;
+        color: #667eea;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+        margin-right: 12px;
+      }
+      
+      .detail-value {
+        font-weight: 500;
+        font-size: 14px;
+        color: #2c3e50;
+        text-align: right;
+        flex: 1;
+        
+        &.positive {
+          color: #27ae60;
+        }
+        
+        &.negative {
+          color: #e74c3c;
+        }
+      }
+    }
+  }
+}
+
+.reason-text {
+  margin-top: 16px;
+  padding: 16px;
+  background: linear-gradient(135deg, #f8f9ff 0%, #e8ecf7 100%);
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+  
+  p {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 14px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+}
+
+.recommendation-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.price-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(var(--ion-color-primary-rgb), 0.05);
+  border-radius: 16px;
+  border: 2px solid rgba(var(--ion-color-primary-rgb), 0.1);
+  text-align: left;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  
+  .price-label {
+    color: var(--ion-color-medium);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: left;
+  }
+  
+  .price-value {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--ion-color-dark);
+    text-align: left;
+    
+    &.target {
+      color: var(--ion-color-success);
+    }
+    
+    &.stop-loss {
+      color: var(--ion-color-danger);
+    }
+  }
+  
+  // Prevent Entry Range from wrapping
+  &.entry-range-row {
+    .price-value {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.exit-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(231, 76, 60, 0.1);
+  border: 1px solid rgba(231, 76, 60, 0.25);
+  border-radius: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.5rem;
+
+  ion-icon {
+    font-size: 1.3rem;
+    color: var(--ion-color-danger);
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .exit-summary-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.4rem;
+
+    .exit-summary-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ion-color-danger);
+    }
+
+    .exit-summary-values {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+
+      span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+
+        ion-icon {
+          font-size: 1rem;
+          color: var(--ion-color-danger);
+          margin: 0;
+        }
+      }
+    }
+  }
+}
+
+.recommendation-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+// Alerts Section
+.alerts-section {
+  margin: 1.5rem 0;
+  
+  .alerts-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ion-color-dark);
+    margin: 0 0 1rem 0;
+    
+    ion-icon {
+      font-size: 1.25rem;
+    }
+  }
+  
+  // Desktop Table View
+  .alerts-table {
+    display: block;
+    margin: 0;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    background: white;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    
+    @media (max-width: 768px) {
+      display: none !important;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      
+      thead {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        
+        th {
+          padding: 12px 16px;
+          text-align: left;
+          font-weight: 700;
+          color: var(--ion-color-dark);
+          font-size: 0.85rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          border-bottom: 2px solid #dee2e6;
+          
+          &:first-child {
+            border-top-left-radius: 12px;
+          }
+          
+          &:last-child {
+            border-top-right-radius: 12px;
+          }
+        }
+      }
+      
+      tbody {
+        tr {
+          border-bottom: 1px solid #f1f3f4;
+          transition: background-color 0.2s ease;
+          
+          &:hover {
+            background-color: rgba(var(--ion-color-primary-rgb), 0.03);
+          }
+          
+          &:last-child {
+            border-bottom: none;
+          }
+        }
+        
+        td {
+          padding: 12px 16px;
+          color: var(--ion-color-dark);
+          font-size: 0.9rem;
+          vertical-align: middle;
+          
+          ion-chip {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+        }
+      }
+    }
+  }
+  
+  // Mobile Row View
+  .alerts-mobile {
+    display: none;
+    
+    @media (max-width: 768px) {
+      display: block;
+    }
+    
+    .alert-item {
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e9ecef;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+      
+      .alert-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #f1f3f4;
+        
+        ion-chip {
+          font-weight: 600;
+          font-size: 0.75rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+        
+        .alert-date {
+          font-size: 0.85rem;
+          color: var(--ion-color-medium);
+          font-weight: 600;
+        }
+      }
+      
+      .alert-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        
+        .alert-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 0.5rem;
+          
+          .alert-label {
+            font-size: 0.85rem;
+            color: var(--ion-color-medium);
+            font-weight: 600;
+            flex-shrink: 0;
+            min-width: 100px;
+          }
+          
+          .alert-value {
+            font-size: 0.9rem;
+            color: var(--ion-color-dark);
+            font-weight: 600;
+            text-align: right;
+            flex: 1;
+          }
+        }
+      }
+    }
+  }
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: rgba(var(--ion-color-medium-rgb), 0.05);
+  border-radius: 12px;
+  min-height: 56px;
+  width: 100%;
+  
+  ion-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  
+  span {
+    color: var(--ion-color-dark);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: capitalize;
+  }
+}
+
+.meta-item.exit-meta {
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: rgba(231, 76, 60, 0.08);
+  border: 1px solid rgba(231, 76, 60, 0.25);
+
+  ion-icon {
+    color: var(--ion-color-danger);
+  }
+
+  .exit-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+
+    .exit-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ion-color-danger);
+    }
+
+    .exit-values {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ion-color-dark);
+      text-transform: none;
+    }
+  }
+}
+
+.recommendation-text {
+  p {
+    color: var(--ion-color-dark);
+    line-height: 1.7;
+    font-size: 1rem;
+    margin: 0;
+    padding: 1rem;
+    background: rgba(var(--ion-color-primary-rgb), 0.02);
+    border-radius: 12px;
+    border-left: 3px solid var(--ion-color-primary);
+  }
+}
+
+// No Recommendations State
+.no-recommendations {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  
+  .no-rec-icon {
+    font-size: 4rem;
+    color: var(--ion-color-medium);
+    margin-bottom: 1.5rem;
+  }
+  
+  h3 {
+    color: var(--ion-color-dark);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 1rem;
+    margin: 0 0 2rem 0;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+  
+  ion-button {
+    --border-radius: 20px;
+    --padding-start: 2rem;
+    --padding-end: 2rem;
+    --padding-top: 1rem;
+    --padding-bottom: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+// Action Buttons
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  align-items: stretch;
+  margin-top: 1rem;
+
+  .action-btn {
+    --border-radius: 20px;
+    --padding-start: 1rem;
+    --padding-end: 1rem;
+    --padding-top: 0.75rem;
+    --padding-bottom: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.8rem;
+    flex: 1 1 160px;
+    min-width: 140px;
+    max-width: 200px;
+
+    ion-icon {
+      font-size: 1rem;
+    }
+  }
+}
+
+// Profit Earned Section - Impressive Display
+.profit-earned-section {
+  margin-top: 2rem;
+  margin-bottom: 1.5rem;
+  padding: 2rem 1.5rem 3rem;
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.15) 100%);
+  border-radius: 16px;
+  border: 2px solid rgba(16, 185, 129, 0.3);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  
+  // Animated background effect
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 3s infinite;
+  }
+  
+  .profit-earned-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ion-color-success-shade);
+    margin-bottom: 0.75rem;
+    opacity: 0.9;
+  }
+  
+  .profit-earned-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--ion-color-success);
+    line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    z-index: 1;
+    
+    // Add a subtle glow effect
+    filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.4));
+  }
+
+  &.loss-booked {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(37, 99, 235, 0.2) 100%);
+    border: 2px solid rgba(37, 99, 235, 0.32);
+
+    .profit-earned-label {
+      color: var(--ion-color-primary-shade);
+    }
+
+    .profit-earned-value {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+      filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.45));
+    }
+  }
+  
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    padding: 1.75rem 1rem 2.5rem;
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    margin-top: 1.5rem;
+    
+    .profit-earned-label {
+      font-size: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .profit-earned-value {
+      font-size: 2rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    padding: 1.5rem 0.75rem 2.25rem;
+    padding-bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
+    
+    .profit-earned-value {
+      font-size: 1.75rem;
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+// Responsive Design
+// Tablet responsive styles
+@media (max-width: 1024px) and (min-width: 769px) {
+  .recommendation-card {
+    ion-card-header {
+      padding: 1.25rem;
+    }
+    
+    ion-card-content {
+      padding: 1.25rem;
+    }
+  }
+
+  .action-details-table {
+    // Keep table visible on tablet
+    display: block !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .past-history-container {
+    padding: 16px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .recommendations-section {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .recommendations-list {
+    gap: 1rem;
+    padding: 0;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .recommendation-card {
+    border-radius: 16px;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto;
+    
+    ion-card-header {
+      padding: 1rem;
+    }
+    
+    ion-card-content {
+      padding: 1rem;
+    }
+  }
+
+  .recommendation-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .stock-info {
+    h3 {
+      font-size: 1.25rem;
+    }
+    
+    p {
+      font-size: 0.875rem;
+    }
+  }
+
+  .action-indicator {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+  }
+
+  // Hide table and show mobile layout on mobile
+  .action-details-table {
+    display: none !important;
+  }
+  
+  .action-details-mobile {
+    display: block !important;
+    
+    .detail-row {
+      padding: 8px 0;
+      
+      .detail-label {
+        font-size: 12px;
+      }
+      
+      .detail-value {
+        font-size: 13px;
+      }
+    }
+  }
+  
+  .recommendation-text,
+  .recommendation-details {
+    overflow: visible !important;
+    max-width: 100% !important;
+  }
+  
+  ion-card-content {
+    overflow: visible !important;
+  }
+  
+  .price-info {
+    grid-template-columns: 1fr;
+    text-align: left;
+    
+    .price-row {
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.75rem;
+      align-items: flex-start;
+      text-align: left;
+      
+      .price-label {
+        text-align: left;
+      }
+      
+      .price-value {
+        text-align: left;
+      }
+    }
+  }
+  
+  .recommendation-meta {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.75rem;
+    
+    .meta-item {
+      font-size: 0.875rem;
+    }
+  }
+
+  .action-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    
+    .action-btn {
+      flex: 1 1 140px;
+      min-width: 130px;
+      max-width: 200px;
+      width: auto;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .past-history-container {
+    padding: 12px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .recommendations-list {
+    gap: 0.75rem;
+    padding: 0;
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .recommendation-card {
+    border-radius: 12px;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto;
+    
+    ion-card-header {
+      padding: 0.875rem;
+    }
+    
+    ion-card-content {
+      padding: 0.875rem;
+    }
+  }
+
+  .recommendation-header {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .stock-info {
+    h3 {
+      font-size: 1.1rem;
+    }
+    
+    p {
+      font-size: 0.8rem;
+    }
+  }
+
+  .action-indicator {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.7rem;
+  }
+
+  .action-details-table {
+    display: none !important;
+  }
+  
+  .action-details-mobile {
+    display: block !important;
+    padding: 10px;
+    margin: 12px 0;
+    
+    .detail-row {
+      padding: 8px 0;
+      
+      .detail-label {
+        font-size: 11px;
+        margin-right: 10px;
+      }
+      
+      .detail-value {
+        font-size: 12px;
+      }
+    }
+  }
+  
+  .recommendation-text,
+  .recommendation-details {
+    overflow: visible !important;
+    max-width: 100% !important;
+  }
+  
+  ion-card-content {
+    overflow: visible !important;
+  }
+  
+  .recommendation-meta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    
+    .meta-item {
+      font-size: 0.8rem;
+      
+      ion-icon {
+        font-size: 1rem;
+      }
+    }
+  }
+  
+  .action-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    
+    .action-btn {
+      flex: 1 1 130px;
+      min-width: 120px;
+      max-width: 200px;
+      width: auto;
+    }
+  }
+}
+
+// Animation Classes
+.past-history-container {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.recommendation-card {
+  animation: slideInUp 0.4s ease-out;
+  
+  &:nth-child(1) { animation-delay: 0.1s; }
+  &:nth-child(2) { animation-delay: 0.2s; }
+  &:nth-child(3) { animation-delay: 0.3s; }
+}
+
+// Keyframe Animations
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Hover Effects
+.recommendation-card:hover {
+  ion-card-header {
+    background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+  }
+}
+
+// Loading States
+ion-button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+

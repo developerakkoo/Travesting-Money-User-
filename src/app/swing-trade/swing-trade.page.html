@@ -1,0 +1,327 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="modern-title">
+      <ion-icon name="pulse" class="title-icon"></ion-icon>
+      Swing Trade Ideas
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshRecommendations()" [disabled]="isLoading" class="modern-button">
+        <ion-icon name="refresh" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="modern-content">
+  <ion-header collapse="condense">
+    <ion-toolbar class="modern-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button></ion-menu-button>
+      </ion-buttons>
+      <ion-title size="large" class="modern-title">
+        <ion-icon name="pulse" class="title-icon"></ion-icon>
+        Swing Trade Ideas
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- KYC Verification Message -->
+  <div *ngIf="showKYCMessage" class="kyc-message-container" style="padding: 20px;">
+    <ion-card class="kyc-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="document-text" color="warning"></ion-icon>
+          Complete KYC Verification
+        </ion-card-title>
+        <ion-card-subtitle>Access to this service requires KYC verification</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Please complete your KYC verification to access Swing Trade Ideas.</p>
+        <ion-button expand="block" color="primary" (click)="navigateToKYC()">
+          <ion-icon name="checkmark-circle" slot="start"></ion-icon>
+          Complete KYC Now
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div *ngIf="isKYCVerified">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">Swing Trade Ideas</h1>
+      <p class="hero-subtitle">Expert swing trading recommendations with precise entry, stop-loss, and target levels</p>
+    </div>
+    <div class="hero-stats" *ngIf="!isLoading && hasAccess">
+      <div class="stat-card">
+        <div class="stat-value">{{ activeRecommendationsCount }}</div>
+        <div class="stat-label">Active Ideas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ buyRecommendationsCount }}</div>
+        <div class="stat-label">Buy Signals</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ averageSwingDuration }}</div>
+        <div class="stat-label">Avg Duration</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading swing trade ideas...</p>
+  </div>
+
+  <!-- Access Denied State -->
+  <div *ngIf="!isLoading && !hasAccess" class="access-denied">
+    <ion-icon name="lock-closed" class="lock-icon"></ion-icon>
+    <h2>Swing Trade Ideas Locked</h2>
+    <p>This premium service requires an active subscription to access expert swing trade recommendations and analysis.</p>
+    <ion-button color="primary" (click)="goToServices()" class="subscribe-button">
+      <ion-icon name="card" slot="start"></ion-icon>
+      Subscribe Now
+    </ion-button>
+  </div>
+
+    <div class="recommendations-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <ion-icon name="pulse" class="section-icon"></ion-icon>
+          Swing Trade Recommendations
+        </h2>
+        <p class="section-subtitle">Curated swing trade setups with actionable entry, target, and risk levels</p>
+      </div>
+
+      <div class="filter-section">
+        <ion-chip *ngFor="let filter of filters" 
+                  [class.active]="selectedFilter === filter.value"
+                  (click)="filterRecommendations(filter.value)"
+                  class="filter-chip">
+          <ion-icon [name]="filter.icon"></ion-icon>
+          <ion-label>{{ filter.label }}</ion-label>
+        </ion-chip>
+      </div>
+
+      <ng-container *ngIf="filteredRecommendations$ | async as recommendations">
+        <div class="recommendations-list" *ngIf="recommendations.length > 0">
+          <ion-card 
+            *ngFor="let rec of recommendations; trackBy: trackByStockSymbol" 
+            class="recommendation-card"
+            [class.action-buy]="rec.recommendation === 'BUY'"
+            [class.action-sell]="rec.recommendation === 'SELL'"
+            [class.action-hold]="rec.recommendation === 'HOLD'"
+          >
+            <ion-card-header>
+              <div class="recommendation-header">
+                <div class="stock-info">
+                  <h3 class="stock-name">{{ rec.stockName }}</h3>
+                  <p class="stock-symbol">{{ rec.stockSymbol }}</p>
+                </div>
+                <div class="action-badge">
+                  <ion-badge [color]="getActionColor(rec.recommendation)" class="action-indicator">
+                    <ion-icon [name]="getActionIcon(rec.recommendation)"></ion-icon>
+                    {{ rec.recommendation }}
+                  </ion-badge>
+                </div>
+              </div>
+            </ion-card-header>
+            
+            <ion-card-content>
+              <div class="recommendation-details">
+                <div class="price-info">
+                  <div class="price-row">
+                    <span class="price-label">Entry Price:</span>
+                    <span class="price-value">₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</span>
+                  </div>
+                  <div class="price-row entry-range-row" *ngIf="rec.entryRangeMin && rec.entryRangeMax">
+                    <span class="price-label">Entry Range:</span>
+                    <span class="price-value">₹{{ rec.entryRangeMin.toLocaleString() }} - ₹{{ rec.entryRangeMax.toLocaleString() }}</span>
+                  </div>
+                  <div class="price-row">
+                    <span class="price-label">Potential:</span>
+                    <span class="price-value target">{{ getPotentialPercentage(rec) | number:'1.2-2' }}%</span>
+                  </div>
+                  <div class="price-row" *ngIf="rec.stopLoss">
+                    <span class="price-label">Stop Loss:</span>
+                    <span class="price-value stop-loss">₹{{ rec.stopLoss.toLocaleString() }}</span>
+                  </div>
+                </div>
+                
+                <div class="recommendation-meta">
+                  <div class="meta-item">
+                    <ion-icon name="person" color="medium"></ion-icon>
+                    <span>{{ rec.adminName || rec.createdBy }}</span>
+                  </div>
+                  <div class="meta-item" *ngIf="rec.category">
+                    <ion-icon [name]="getCategoryIcon(rec.category)" color="primary"></ion-icon>
+                    <span>{{ rec.category }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <ion-icon name="time" color="medium"></ion-icon>
+                    <span>Posted on {{ getFormattedDateTime(rec.createdAt) }}</span>
+                  </div>
+                </div>
+                
+                <!-- Alerts Section -->
+                <div class="alerts-section" *ngIf="rec.actions && rec.actions.length > 0">
+                  <h4 class="alerts-title">
+                    <ion-icon name="notifications" color="primary"></ion-icon>
+                    Alerts
+                  </h4>
+                  
+                  <!-- Desktop Table View -->
+                  <div class="alerts-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Date</th>
+                          <th>Entry Price</th>
+                          <th>Entry Range</th>
+                          <th>Note</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let action of rec.actions">
+                          <td>
+                            <ion-chip [color]="action.type === 'AVERAGING' ? 'warning' : 'success'" size="small">
+                              {{ action.type === 'AVERAGING' ? 'Averaging' : 'Partial Booking' }}
+                            </ion-chip>
+                          </td>
+                          <td>{{ formatActionDate(action.date) }}</td>
+                          <td>₹{{ action.entryPrice.toLocaleString() }}</td>
+                          <td>₹{{ action.entryRangeMin.toLocaleString() }} - ₹{{ action.entryRangeMax.toLocaleString() }}</td>
+                          <td>{{ action.note || '-' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <!-- Mobile Row View -->
+                  <div class="alerts-mobile">
+                    <div class="alert-item" *ngFor="let action of rec.actions">
+                      <div class="alert-header">
+                        <ion-chip [color]="action.type === 'AVERAGING' ? 'warning' : 'success'" size="small">
+                          {{ action.type === 'AVERAGING' ? 'Averaging' : 'Partial Booking' }}
+                        </ion-chip>
+                        <span class="alert-date">{{ formatActionDate(action.date) }}</span>
+                      </div>
+                      <div class="alert-details">
+                        <div class="alert-row">
+                          <span class="alert-label">Entry Price:</span>
+                          <span class="alert-value">₹{{ action.entryPrice.toLocaleString() }}</span>
+                        </div>
+                        <div class="alert-row">
+                          <span class="alert-label">Entry Range:</span>
+                          <span class="alert-value">₹{{ action.entryRangeMin.toLocaleString() }} - ₹{{ action.entryRangeMax.toLocaleString() }}</span>
+                        </div>
+                        <div class="alert-row" *ngIf="action.note">
+                          <span class="alert-label">Note:</span>
+                          <span class="alert-value">{{ action.note }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="recommendation-text">
+                  <div class="action-details-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Exchange</th>
+                          <th>Action</th>
+                          <th>Date</th>
+                          <th>Time</th>
+                          <th>Entry Price</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>{{ rec.stockExchange || 'NSE' }}</td>
+                          <td>{{ rec.recommendation }}</td>
+                          <td>{{ getFormattedDate(rec.createdAt) }}</td>
+                          <td>{{ getFormattedTime(rec.createdAt) }}</td>
+                          <td>₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <div class="action-details-mobile">
+                    <div class="detail-row">
+                      <span class="detail-label">Exchange:</span>
+                      <span class="detail-value">{{ rec.stockExchange || 'NSE' }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Action:</span>
+                      <span class="detail-value">{{ rec.recommendation }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Date:</span>
+                      <span class="detail-value">{{ getFormattedDate(rec.createdAt) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Time:</span>
+                      <span class="detail-value">{{ getFormattedTime(rec.createdAt) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Entry Price:</span>
+                      <span class="detail-value">₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</span>
+                    </div>
+                  </div>
+                  <div class="reason-text">
+                    <p>{{ rec.reason }}</p>
+                  </div>
+                </div>
+                
+                <div class="action-buttons">
+                  <ion-button 
+                    fill="outline" 
+                    color="primary" 
+                    size="small"
+                    (click)="showTradeDetails(rec)"
+                    class="action-btn">
+                    <ion-icon name="information-circle" slot="start"></ion-icon>
+                    Trade Details
+                  </ion-button>
+                  
+                  <ion-button 
+                    fill="solid" 
+                    color="secondary" 
+                    size="small"
+                    (click)="openResearchReport(rec)"
+                    class="action-btn"
+                    [disabled]="!rec.researchReportUrl">
+                    <ion-icon name="document-text" slot="start"></ion-icon>
+                    Research Report
+                  </ion-button>
+                </div>
+
+                <div *ngIf="rec.profitEarned" class="profit-earned-section" [class.loss-booked]="isLossBooked(rec)">
+                  <div class="profit-earned-label">{{ isLossBooked(rec) ? 'Loss Booked' : 'Profit Earned' }}</div>
+                  <div class="profit-earned-value">{{ rec.profitEarned }}</div>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+
+        <div *ngIf="recommendations.length === 0" class="recommendations-empty">
+          <ion-icon name="pulse-outline" size="large"></ion-icon>
+          <h3>No Swing Trade Ideas Available</h3>
+          <p>New swing trade recommendations will appear here as soon as our analysts publish them.</p>
+          <ion-button color="primary" (click)="refreshRecommendations()" class="refresh-button">
+            <ion-icon name="refresh" slot="start"></ion-icon>
+            Refresh
+          </ion-button>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,591 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Services</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Header Section -->
+  <div class="services-header">
+    <div class="header-content">
+      <h1 class="header-title">Our Premium Services</h1>
+      <p class="header-subtitle">
+        Comprehensive financial services designed to empower your investment journey with professional insights and expert guidance
+      </p>
+    </div>
+  </div>
+
+  <!-- Segments -->
+  <div class="services-segment">
+    <ion-segment [value]="selectedSegment" (ionChange)="onSegmentChange($event.detail.value)">
+      <ion-segment-button value="my-services">
+        <ion-label>My Services</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="available-services">
+        <ion-label>Available Services</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="courses">
+        <ion-label>Courses</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <!-- My Services Section -->
+  <ng-container *ngIf="selectedSegment === 'my-services'">
+    <div class="active-services-section" *ngIf="userSubscription$ | async as subscription">
+      <div class="section-header">
+        <h2 class="section-title">
+          <ion-icon name="checkmark-circle" color="success"></ion-icon>
+          Your Active Services
+        </h2>
+        <p class="section-subtitle">Services you currently have access to</p>
+      </div>
+
+      <div class="active-services-grid">
+        <div class="service-card active" 
+             [class.locked]="!isKYCVerified"
+             *ngFor="let service of subscription.services; trackBy: trackByServiceId">
+          <div class="service-header">
+            <div class="service-icon">
+              <ion-icon [name]="service.icon" size="large"></ion-icon>
+            </div>
+            <div class="service-status">
+              <span class="status-badge" [class]="getServiceStatusClass(service.status)">
+                {{ getServiceStatusText(service.status) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="service-content">
+            <h3 class="service-name">{{ service.name }}</h3>
+            <p class="service-description">{{ service.description }}</p>
+            
+            <div class="service-details">
+              <div class="detail-item" *ngIf="service.purchaseDate">
+                <ion-icon name="calendar" color="medium"></ion-icon>
+                <span>Purchased: {{ service.purchaseDate | date:'MMM dd, yyyy' }}</span>
+              </div>
+              <div class="detail-item" *ngIf="!service.purchaseDate">
+                <ion-icon name="calendar" color="medium"></ion-icon>
+                <span>Purchased: Recently</span>
+              </div>
+              <div class="detail-item">
+                <ion-icon name="cash" color="success"></ion-icon>
+                <span>Price: ₹{{ service.pricing.yearly.toLocaleString() }}</span>
+              </div>
+              <div class="detail-item" *ngIf="getNextBillingDate(service)">
+                <ion-icon name="card" color="primary"></ion-icon>
+                <span>Next Billing: {{ getNextBillingDate(service) | date:'MMM dd, yyyy' }}</span>
+              </div>
+              <div class="detail-item" *ngIf="service.expiryDate">
+                <ion-icon name="time" color="warning"></ion-icon>
+                <span>Expires: {{ service.expiryDate | date:'MMM dd, yyyy' }}</span>
+              </div>
+              <div class="detail-item" *ngIf="!service.expiryDate && !getNextBillingDate(service)">
+                <ion-icon name="infinite" color="success"></ion-icon>
+                <span>Lifetime Access</span>
+              </div>
+            </div>
+
+            <div class="service-features">
+              <span class="feature-tag" *ngFor="let feature of service.features">
+                {{ feature }}
+              </span>
+            </div>
+          </div>
+
+          <div class="service-actions">
+            <ion-button fill="outline" color="success" size="small" *ngIf="isKYCVerified">
+              <ion-icon name="play" slot="start"></ion-icon>
+              Access Service
+            </ion-button>
+            <ion-button fill="outline" color="warning" size="small" *ngIf="!isKYCVerified" (click)="startKYCVerificationForService(service)">
+              <ion-icon name="shield-checkmark" slot="start"></ion-icon>
+              Complete KYC to View
+            </ion-button>
+            <ion-button fill="outline" color="danger" size="small" 
+                       (click)="cancelService(service.id)">
+              <ion-icon name="close" slot="start"></ion-icon>
+              Cancel
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subscription Summary -->
+      <div class="subscription-summary">
+        <div class="summary-card">
+          <div class="summary-header">
+            <h3>Subscription Summary</h3>
+            <ion-icon name="information-circle" color="primary"></ion-icon>
+          </div>
+          <div class="summary-content">
+            <div class="summary-item">
+              <span class="summary-label">Active Services:</span>
+              <span class="summary-value">{{ subscription.activeServices }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Member Since:</span>
+              <span class="summary-value">{{ subscription.subscriptionDate | date:'MMM yyyy' }}</span>
+            </div>
+            <div class="summary-item" *ngIf="subscription.nextBillingDate">
+              <span class="summary-label">Next Billing:</span>
+              <span class="summary-value">{{ subscription.nextBillingDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+          </div>
+          
+          <!-- Service Billing Dates -->
+          <div class="service-billing-section" *ngIf="subscription.services && subscription.services.length > 0">
+            <div class="billing-header">
+              <h4>Next Billing Dates</h4>
+            </div>
+            <div class="billing-list">
+              <div class="billing-item" *ngFor="let service of subscription.services">
+                <div class="billing-service-name">
+                  <ion-icon [name]="service.icon" size="small"></ion-icon>
+                  <span>{{ service.name }}</span>
+                </div>
+                <div class="billing-date" *ngIf="getNextBillingDate(service)">
+                  <ion-icon name="calendar" color="primary"></ion-icon>
+                  <span>{{ getNextBillingDate(service) | date:'MMM dd, yyyy' }}</span>
+                </div>
+                <div class="billing-date" *ngIf="!getNextBillingDate(service)">
+                  <ion-icon name="infinite" color="success"></ion-icon>
+                  <span>Lifetime Access</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Available Services -->
+  <ng-container *ngIf="selectedSegment === 'available-services'">
+    <div class="available-services-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <ion-icon name="add-circle" color="primary"></ion-icon>
+          Available Services
+        </h2>
+        <p class="section-subtitle">Explore and subscribe to our premium services</p>
+      </div>
+
+      <ng-container *ngIf="availableServices$ | async as availableServices">
+        <div class="services-grid" *ngIf="availableServices.length > 0; else noAvailableServices">
+          <div class="service-card" 
+               *ngFor="let service of availableServices; trackBy: trackByServiceId"
+               [class.premium]="service.isPremium"
+               [class.purchased]="service.isPurchased">
+            
+            <div class="premium-badge" *ngIf="service.isPremium">
+              <ion-icon name="star" color="warning"></ion-icon>
+              Premium
+            </div>
+
+            <div class="service-header">
+              <div class="service-icon">
+                <ion-icon [name]="service.icon" size="large"></ion-icon>
+              </div>
+            </div>
+
+            <div class="service-content">
+              <h3 class="service-name">{{ service.name }}</h3>
+              <p class="service-description">{{ service.description }}</p>
+              
+              <div class="service-features">
+                <span class="feature-tag" *ngFor="let feature of service.features">
+                  {{ feature }}
+                </span>
+              </div>
+
+              <div class="service-pricing">
+                <div class="pricing-display">
+                  <span class="currency">₹</span>
+                  <span class="amount">{{ getServicePrice(service).toLocaleString() }}</span>
+                  <span class="period">/year</span>
+                </div>
+                <div class="original-price" *ngIf="service.pricing.originalPrice">
+                  <span class="original-text">Original Price:</span>
+                  <span class="original-amount">₹{{ service.pricing.originalPrice.toLocaleString() }}</span>
+                </div>
+                <div class="gst-info">
+                  <span class="gst-text">+ 18% GST</span>
+                  <span class="gst-amount">₹{{ getGSTAmount(service).toLocaleString() }}</span>
+                </div>
+                <div class="total-with-gst">
+                  <span class="total-text">Total:</span>
+                  <span class="total-amount">₹{{ getServicePriceWithGST(service).toLocaleString() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="service-actions">
+              <ion-button color="primary"
+                         fill="solid"
+                         size="default"
+                         (click)="buyNowDirect(service)"
+                         [disabled]="isServiceLoading(service)">
+                <ion-icon name="card" slot="start" *ngIf="!isServiceLoading(service)"></ion-icon>
+                <ion-spinner *ngIf="isServiceLoading(service)" name="crescent" size="small"></ion-spinner>
+                {{ isServiceLoading(service) ? 'Processing...' : 'Buy Now' }}
+              </ion-button>
+            </div>
+          </div>
+        </div>
+        <ng-template #noAvailableServices>
+          <div class="empty-state">
+            <ion-icon name="checkmark-done-circle" color="success"></ion-icon>
+            <h3>All services purchased</h3>
+            <p>Great job! You've already unlocked every available service.</p>
+          </div>
+        </ng-template>
+      </ng-container>
+    </div>
+  </ng-container>
+
+  <!-- Courses Section -->
+  <ng-container *ngIf="selectedSegment === 'courses'">
+    <div class="courses-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <ion-icon name="school" color="warning"></ion-icon>
+          Premium Courses
+        </h2>
+        <p class="section-subtitle">Advance your skills with our in-depth learning programs</p>
+      </div>
+
+      <ng-container *ngIf="courseServices$ | async as courseServices">
+        <div class="services-grid" *ngIf="courseServices.length > 0; else noCourses">
+          <div class="service-card"
+               *ngFor="let service of courseServices; trackBy: trackByServiceId"
+               [class.premium]="true"
+               [class.purchased]="service.isPurchased">
+
+            <div class="premium-badge">
+              <ion-icon name="star" color="warning"></ion-icon>
+              Premium Course
+            </div>
+
+            <div class="service-header">
+              <div class="service-icon">
+                <ion-icon [name]="service.icon" size="large"></ion-icon>
+              </div>
+            </div>
+
+            <div class="service-content">
+              <h3 class="service-name">{{ service.name }}</h3>
+              <p class="service-description">{{ service.description }}</p>
+
+              <div class="service-features">
+                <span class="feature-tag" *ngFor="let feature of service.features">
+                  {{ feature }}
+                </span>
+              </div>
+
+              <div class="service-pricing" *ngIf="!service.isPurchased">
+                <div class="pricing-display">
+                  <span class="currency">₹</span>
+                  <span class="amount">{{ getServicePrice(service).toLocaleString() }}</span>
+                  <span class="period">/year</span>
+                </div>
+                <div class="original-price" *ngIf="service.pricing.originalPrice">
+                  <span class="original-text">Original Price:</span>
+                  <span class="original-amount">₹{{ service.pricing.originalPrice.toLocaleString() }}</span>
+                </div>
+                <div class="gst-info">
+                  <span class="gst-text">+ 18% GST</span>
+                  <span class="gst-amount">₹{{ getGSTAmount(service).toLocaleString() }}</span>
+                </div>
+                <div class="total-with-gst">
+                  <span class="total-text">Total:</span>
+                  <span class="total-amount">₹{{ getServicePriceWithGST(service).toLocaleString() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="service-actions">
+              <ion-button *ngIf="!service.isPurchased"
+                         color="warning"
+                         fill="solid"
+                         size="default"
+                         (click)="buyNowDirect(service)"
+                         [disabled]="isServiceLoading(service)">
+                <ion-icon name="card" slot="start" *ngIf="!isServiceLoading(service)"></ion-icon>
+                <ion-spinner *ngIf="isServiceLoading(service)" name="crescent" size="small"></ion-spinner>
+                {{ isServiceLoading(service) ? 'Processing...' : 'Enroll Now' }}
+              </ion-button>
+              <ion-button *ngIf="service.isPurchased"
+                         color="success"
+                         fill="outline"
+                         size="default"
+                         [disabled]="true">
+                <ion-icon name="checkmark" slot="start"></ion-icon>
+                Already Enrolled
+              </ion-button>
+            </div>
+          </div>
+        </div>
+        <ng-template #noCourses>
+          <div class="empty-state">
+            <ion-icon name="book-outline" color="medium"></ion-icon>
+            <h3>No courses available</h3>
+            <p>Courses will appear here once they are released.</p>
+          </div>
+        </ng-template>
+      </ng-container>
+    </div>
+  </ng-container>
+
+  <!-- Purchase Modal -->
+  <ion-modal [isOpen]="showPurchaseModal" (didDismiss)="closePurchaseModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Purchase Service</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closePurchaseModal()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding" *ngIf="selectedService">
+        <div class="purchase-modal-content">
+          <div class="service-summary">
+            <div class="service-icon-large">
+              <ion-icon [name]="selectedService.icon" size="large"></ion-icon>
+            </div>
+            <h2>{{ selectedService.name }}</h2>
+            <p>{{ selectedService.description }}</p>
+          </div>
+
+          <!-- Plan Selection -->
+          <div class="plan-selection">
+            <h3>Yearly Plan</h3>
+            <div class="plan-options">
+              <div class="plan-option selected">
+                <div class="plan-header">
+                  <h4>Yearly</h4>
+                  <div class="plan-price">
+                    <span class="currency">₹</span>
+                    <span class="amount">{{ selectedService.pricing.yearly.toLocaleString() }}</span>
+                    <span class="period">/year</span>
+                  </div>
+                  <span class="save-badge" *ngIf="selectedService.pricing.originalPrice">
+                    Save ₹{{ (selectedService.pricing.originalPrice - selectedService.pricing.yearly).toLocaleString() }}
+                  </span>
+                </div>
+                <div class="plan-features">
+                  <span class="feature">Full access to {{ selectedService.name }}</span>
+                  <span class="feature">Best value</span>
+                  <span class="feature">Priority support</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pricing Breakdown -->
+          <div class="pricing-breakdown">
+            <h3>Pricing Breakdown</h3>
+            <div class="breakdown-item">
+              <span>Base Price:</span>
+              <span>₹{{ selectedService.pricing.yearly.toLocaleString() }}</span>
+            </div>
+            <div class="breakdown-item">
+              <span>GST (18%):</span>
+              <span>₹{{ getGSTAmount(selectedService).toLocaleString() }}</span>
+            </div>
+            <div class="breakdown-item total">
+              <span>Total Amount:</span>
+              <span class="total-amount">₹{{ getServicePriceWithGST(selectedService).toLocaleString() }}</span>
+            </div>
+          </div>
+
+          <!-- Purchase Button -->
+          <div class="purchase-actions">
+            <ion-button expand="block" 
+                       [color]="selectedService.isPremium ? 'warning' : 'primary'"
+                       size="large"
+                       [disabled]="loading"
+                       (click)="purchaseService()">
+              <ion-spinner name="crescent" *ngIf="loading"></ion-spinner>
+              <ion-icon name="card" slot="start" *ngIf="!loading"></ion-icon>
+              {{ loading ? 'Processing...' : (getPurchaseButtonText(userProfile$ | async)) }}
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- KYC Requirement Modal -->
+  <ion-modal [isOpen]="showKYCModal" (didDismiss)="onKYCModalDismiss()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>KYC Verification Required</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeKYCModal()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding" *ngIf="selectedService">
+        <div class="kyc-modal-content">
+          <div class="kyc-header">
+            <ion-icon name="shield-checkmark" color="warning" size="large"></ion-icon>
+            <h2>KYC Verification Required</h2>
+            <p>To access premium services, you need to complete KYC verification.</p>
+          </div>
+
+          <div class="service-info">
+            <h3>{{ selectedService.name }}</h3>
+            <p>{{ selectedService.description }}</p>
+            <div class="pricing-info">
+              <span class="price">₹{{ getServicePriceWithGST(selectedService).toLocaleString() }}</span>
+              <span class="period">/year</span>
+            </div>
+          </div>
+
+          <div class="kyc-info">
+            <h3>What is KYC Verification?</h3>
+            <ul>
+              <li>Verify your identity using Aadhaar through DigiLocker</li>
+              <li>Required for regulatory compliance</li>
+              <li>Secure and encrypted process</li>
+              <li>One-time verification for all services</li>
+            </ul>
+          </div>
+
+          <div class="kyc-actions">
+         
+            
+            <ion-button expand="block" 
+                       fill="outline" 
+                       color="secondary" 
+                       size="large"
+                       (click)="startKYCVerification()">
+              <ion-icon name="shield-checkmark" slot="start"></ion-icon>
+              Complete KYC Now
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- KYC Verification Modal -->
+  <ion-modal [isOpen]="showKYCVerification" (didDismiss)="showKYCVerification = false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>KYC Verification</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="showKYCVerification = false">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="kyc-verification-content">
+          <div *ngIf="!kycSessionId" class="verification-start">
+            <div class="verification-header">
+              <ion-icon name="shield-checkmark" color="primary" size="large"></ion-icon>
+              <h2>Complete KYC Verification</h2>
+              <p>You need to verify your identity to access the purchased service.</p>
+            </div>
+            
+            <div class="verification-info">
+              <h3>Verification Process:</h3>
+              <ol>
+                <li>Click "Start Verification" below</li>
+                <li>You'll be redirected to DigiLocker</li>
+                <li>Authenticate using your Aadhaar-linked mobile number</li>
+                <li>Return to complete the process</li>
+              </ol>
+            </div>
+            
+            <ion-button 
+              expand="block" 
+              (click)="startKYCVerification()"
+              [disabled]="kycStatus === 'initiating' || kycStatus === 'redirecting'"
+              color="primary"
+              size="large">
+              <ion-icon name="shield-checkmark" slot="start"></ion-icon>
+              {{ kycStatus === 'initiating' ? 'Starting Verification...' : 'Start KYC Verification' }}
+            </ion-button>
+          </div>
+          
+          <div *ngIf="kycSessionId && kycStatus !== 'completed'" class="verification-progress">
+            <div class="progress-header">
+              <ion-icon name="time" color="primary" size="large"></ion-icon>
+              <h3>Verification in Progress</h3>
+            </div>
+            
+            <p>You have been redirected to DigiLocker. Please complete the verification process there.</p>
+            
+            <div class="session-info">
+              <strong>Session ID:</strong> {{ kycSessionId }}
+            </div>
+            
+            <ion-button 
+              expand="block" 
+              (click)="checkKYCStatus()"
+              [disabled]="kycStatus === 'checking'"
+              fill="outline"
+              color="primary">
+              <ion-icon name="refresh" slot="start"></ion-icon>
+              {{ kycStatus === 'checking' ? 'Checking Status...' : 'Check Verification Status' }}
+            </ion-button>
+            
+            <div *ngIf="kycStatusMessage" class="status-message">
+              <ion-text [color]="getKYCStatusColor()">
+                {{ kycStatusMessage }}
+              </ion-text>
+            </div>
+          </div>
+          
+          <div *ngIf="kycStatus === 'completed'" class="verification-complete">
+            <ion-icon name="checkmark-circle" color="success" size="large"></ion-icon>
+            <h3>Verification Completed!</h3>
+            <p>Your KYC verification has been completed successfully. You can now access your service.</p>
+            
+            <ion-button 
+              expand="block" 
+              color="success"
+              size="large"
+              (click)="showKYCVerification = false">
+              <ion-icon name="checkmark" slot="start"></ion-icon>
+              Continue to Service
+            </ion-button>
+          </div>
+          
+          <div *ngIf="kycError" class="error-message">
+            <ion-icon name="alert-circle" color="danger" size="large"></ion-icon>
+            <h3>Verification Error</h3>
+            <p>{{ kycError }}</p>
+            
+            <ion-button 
+              expand="block" 
+              (click)="retryKYC()"
+              fill="outline"
+              color="danger">
+              <ion-icon name="refresh" slot="start"></ion-icon>
+              Retry Verification
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

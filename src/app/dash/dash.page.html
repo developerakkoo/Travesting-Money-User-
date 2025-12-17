@@ -1,0 +1,353 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Dashboard</ion-title>
+    
+    <!-- Desktop subscription badge -->
+    <ion-buttons slot="end" class="desktop-subscription">
+      <div *ngIf="(userSubscriptions$ | async) as subscriptions; else noSubscription">
+        <ion-chip 
+          *ngIf="getPrimarySubscription(subscriptions) as primaryPlan"
+          [color]="primaryPlan.isPremium ? 'warning' : 'success'"
+          class="subscription-badge"
+        >
+          <ion-icon [name]="primaryPlan.icon"></ion-icon>
+          <ion-label>{{ primaryPlan.name }}</ion-label>
+        </ion-chip>
+      </div>
+      <ng-template #noSubscription>
+        <ion-chip color="medium" class="subscription-badge">
+          <ion-icon name="person"></ion-icon>
+          <ion-label>Free Plan</ion-label>
+        </ion-chip>
+      </ng-template>
+    </ion-buttons>
+
+    <!-- Mobile subscription badge inside toolbar -->
+    <ion-buttons slot="end" class="mobile-subscription">
+      <div *ngIf="(userSubscriptions$ | async) as subscriptions; else noSubscriptionMobile">
+        <ion-chip 
+          *ngIf="getPrimarySubscription(subscriptions) as primaryPlan"
+          [color]="primaryPlan.isPremium ? 'warning' : 'success'"
+          class="subscription-badge mobile-badge"
+        >
+          <ion-icon [name]="primaryPlan.icon"></ion-icon>
+          <ion-label>{{ primaryPlan.name }}</ion-label>
+        </ion-chip>
+      </div>
+      <ng-template #noSubscriptionMobile>
+        <ion-chip color="medium" class="subscription-badge mobile-badge">
+          <ion-icon name="person"></ion-icon>
+          <ion-label>Free Plan</ion-label>
+        </ion-chip>
+      </ng-template>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="dashboard-content">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading your dashboard...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!isLoading" class="dashboard-container">
+    
+    <!-- Stock Recommendations Section -->
+    <div class="recommendations-section">
+        
+        <!-- Recommendations Header -->
+        <div class="recommendations-header">
+          <h2>Stock Recommendations</h2>
+          <p *ngIf="(userSubscriptions$ | async) as subscriptions">
+            <span *ngIf="hasRecommendationService(subscriptions); else noAccess">
+              Latest recommendations from our expert analysts
+            </span>
+            <ng-template #noAccess>
+              <ion-note color="warning">
+                <ion-icon name="lock-closed"></ion-icon>
+                <span *ngIf="hasOnlyWealthBuilder(subscriptions); else subscribeMessage">
+                  Upgrade to Swing Trade or Travesting Exclusive to access stock recommendations
+                </span>
+                <ng-template #subscribeMessage>
+                  Subscribe to Swing Trade or Travesting Exclusive to access stock recommendations
+                </ng-template>
+              </ion-note>
+            </ng-template>
+          </p>
+        </div>
+
+        <!-- Stock Recommendations List -->
+        <div class="recommendations-list" *ngIf="(stockRecommendations$ | async) as recommendations">
+          <ion-card 
+            *ngFor="let rec of recommendations" 
+            class="recommendation-card"
+            [class.action-buy]="rec.recommendation === 'BUY'"
+            [class.action-sell]="rec.recommendation === 'SELL'"
+            [class.action-hold]="rec.recommendation === 'HOLD'"
+          >
+            <ion-card-header>
+              <div class="recommendation-header">
+                <div class="stock-info">
+                  <h3 class="stock-name">{{ rec.stockName }}</h3>
+                  <p class="stock-symbol">{{ rec.stockSymbol }}</p>
+                </div>
+                <div class="action-badge">
+                  <ion-badge [color]="getActionColor(rec.recommendation)" class="action-indicator">
+                    <ion-icon [name]="getActionIcon(rec.recommendation)"></ion-icon>
+                    {{ rec.recommendation }}
+                  </ion-badge>
+                
+                </div>
+              </div>
+              
+              <!-- Live Price and Status Section -->
+              <!-- <div class="live-price-section">
+                <div class="live-price-info">
+                  <div class="price-display">
+                    <span class="price-label">Live Price:</span>
+                    <span class="live-price">₹{{ (rec.livePrice || rec.currentPrice).toLocaleString() }}</span>
+                    <ion-icon 
+                      [name]="rec.livePrice && rec.livePrice > rec.currentPrice ? 'trending-up' : 'trending-down'" 
+                      [color]="rec.livePrice && rec.livePrice > rec.currentPrice ? 'success' : 'danger'"
+                      class="price-trend-icon">
+                    </ion-icon>
+                  </div>
+                  <div class="status-indicator">
+                    <ion-badge [color]="getStatusColor(rec.status || 'active', rec.totalReturns)" class="status-badge">
+                      <ion-icon [name]="getStatusIcon(rec.status || 'active', rec.totalReturns)"></ion-icon>
+                      {{ getStatusText(rec.status || 'active', rec.totalReturns) }}
+                    </ion-badge>
+                  </div>
+                </div>
+                
+                <!-- Total Returns Display -->
+                <!-- <div class="returns-display" *ngIf="rec.totalReturns !== undefined && rec.returnsDays">
+                  <div class="returns-text">
+                    <span class="returns-label">Total Returns:</span>
+                    <span class="returns-value" [class.positive]="rec.totalReturns > 0" [class.negative]="rec.totalReturns < 0">
+                      {{ formatReturns(rec.totalReturns) }}
+                    </span>
+                    <span class="returns-period">in {{ rec.returnsDays }} days</span>
+                  </div>
+                </div>
+              </div> -->
+            </ion-card-header>
+            
+            <ion-card-content>
+              <div class="recommendation-details">
+                <div class="price-info">
+                  <div class="price-row">
+                    <span class="price-label">Entry Price</span>
+                    <span class="price-value">₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</span>
+                  </div>
+                  <div class="price-row entry-range-row" *ngIf="rec.entryRangeMin && rec.entryRangeMax">
+                    <span class="price-label">Entry Range</span>
+                    <span class="price-value">₹{{ rec.entryRangeMin.toLocaleString() }} - ₹{{ rec.entryRangeMax.toLocaleString() }}</span>
+                  </div>
+                  <div class="price-row">
+                    <span class="price-label">Potential</span>
+                    <span class="price-value target">{{ getPotentialPercentage(rec) | number:'1.2-2' }}%</span>
+                  </div>
+                  <div class="price-row" *ngIf="rec.stopLoss">
+                    <span class="price-label">Stop Loss</span>
+                    <span class="price-value stop-loss">₹{{ rec.stopLoss.toLocaleString() }}</span>
+                  </div>
+                </div>
+                
+                <div class="recommendation-meta">
+                  <div class="meta-item">
+                    <ion-icon name="person" color="medium"></ion-icon>
+                    <span>{{ rec.adminName || rec.createdBy }}</span>
+                  </div>
+                  <div class="meta-item" *ngIf="rec.durationText">
+                    <ion-icon [name]="getCategoryIcon(rec.durationText)" color="primary"></ion-icon>
+                    <ng-container [ngSwitch]="rec.durationText">
+                      <span *ngSwitchCase="'1-3'">Short Term</span>
+                      <span *ngSwitchCase="'1-6'">Mid Term</span>
+                      <span *ngSwitchCase="'1-12'">Long Term</span>
+                    </ng-container>
+                  </div>
+                  <div class="meta-item">
+                    <ion-icon name="time" color="medium"></ion-icon>
+                    <span>Posted on {{ getFormattedDateTime(rec.createdAt) }}</span>
+                  </div>
+                </div>
+                
+                <!-- Alerts Section -->
+                <div class="alerts-section" *ngIf="rec.actions && rec.actions.length > 0">
+                  <h4 class="alerts-title">
+                    <ion-icon name="notifications" color="primary"></ion-icon>
+                    Alerts
+                  </h4>
+                  
+                  <!-- Desktop Table View -->
+                  <div class="alerts-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Date</th>
+                          <th>Entry Price</th>
+                          <th>Entry Range</th>
+                          <th>Note</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let action of rec.actions">
+                          <td>
+                            <ion-chip [color]="action.type === 'AVERAGING' ? 'warning' : 'success'" size="small">
+                              {{ action.type === 'AVERAGING' ? 'Averaging' : 'Partial Booking' }}
+                            </ion-chip>
+                          </td>
+                          <td>{{ formatActionDate(action.date) }}</td>
+                          <td>₹{{ action.entryPrice.toLocaleString() }}</td>
+                          <td>₹{{ action.entryRangeMin.toLocaleString() }} - ₹{{ action.entryRangeMax.toLocaleString() }}</td>
+                          <td>{{ action.note || '-' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <!-- Mobile Row View -->
+                  <div class="alerts-mobile">
+                    <div class="alert-item" *ngFor="let action of rec.actions">
+                      <div class="alert-header">
+                        <ion-chip [color]="action.type === 'AVERAGING' ? 'warning' : 'success'" size="small">
+                          {{ action.type === 'AVERAGING' ? 'Averaging' : 'Partial Booking' }}
+                        </ion-chip>
+                        <span class="alert-date">{{ formatActionDate(action.date) }}</span>
+                      </div>
+                      <div class="alert-details">
+                        <div class="alert-row">
+                          <span class="alert-label">Entry Price:</span>
+                          <span class="alert-value">₹{{ action.entryPrice.toLocaleString() }}</span>
+                        </div>
+                        <div class="alert-row">
+                          <span class="alert-label">Entry Range:</span>
+                          <span class="alert-value">₹{{ action.entryRangeMin.toLocaleString() }} - ₹{{ action.entryRangeMax.toLocaleString() }}</span>
+                        </div>
+                        <div class="alert-row" *ngIf="action.note">
+                          <span class="alert-label">Note:</span>
+                          <span class="alert-value">{{ action.note }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="recommendation-text">
+                  <!-- Desktop Table View -->
+                  <div class="action-details-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Exchange</th>
+                          <th>Action</th>
+                          <th>Date</th>
+                          <th>Time</th>
+                          <th>Entry Price</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>{{ rec.stockExchange || 'NSE' }}</td>
+                          <td>{{ rec.recommendation }}</td>
+                          <td>{{ getFormattedDate(rec.createdAt) }}</td>
+                          <td>{{ getFormattedTime(rec.createdAt) }}</td>
+                          <td>₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <!-- Mobile Row View -->
+                  <div class="action-details-mobile">
+                    <div class="detail-row">
+                      <span class="detail-label">Exchange:</span>
+                      <span class="detail-value">{{ rec.stockExchange || 'NSE' }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Action:</span>
+                      <span class="detail-value">{{ rec.recommendation }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Date:</span>
+                      <span class="detail-value">{{ getFormattedDate(rec.createdAt) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Time:</span>
+                      <span class="detail-value">{{ getFormattedTime(rec.createdAt) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Entry Price:</span>
+                      <span class="detail-value">₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</span>
+                    </div>
+                  </div>
+                  <div class="reason-text">
+                    <p>{{ rec.reason }}</p>
+                  </div>
+                </div>
+                
+                
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                  <ion-button 
+                    fill="outline" 
+                    color="primary" 
+                    size="small"
+                    (click)="showTradeDetails(rec)"
+                    class="action-btn">
+                    <ion-icon name="information-circle" slot="start"></ion-icon>
+                    Trade Details
+                  </ion-button>
+                  
+                  <ion-button 
+                    fill="solid" 
+                    color="secondary" 
+                    size="small"
+                    (click)="openResearchReport(rec)"
+                    class="action-btn"
+                    [disabled]="!rec.researchReportUrl">
+                    <ion-icon name="document-text" slot="start"></ion-icon>
+                    Research Report
+                  </ion-button>
+                </div>
+
+                <!-- Profit Earned Display -->
+                <div *ngIf="rec.profitEarned" class="profit-earned-section" [class.loss-booked]="isLossBooked(rec)">
+                  <div class="profit-earned-label">{{ isLossBooked(rec) ? 'Loss Booked' : 'Profit Earned' }}</div>
+                  <div class="profit-earned-value">{{ rec.profitEarned }}</div>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+
+        <!-- No Recommendations State -->
+        <div *ngIf="(stockRecommendations$ | async)?.length === 0" class="no-recommendations">
+          <ion-icon name="trending-up" class="no-rec-icon"></ion-icon>
+          <h3>No Stock Recommendations</h3>
+          <p *ngIf="(userSubscriptions$ | async) as subscriptions">
+            <span *ngIf="hasOnlyWealthBuilder(subscriptions); else subscribeMessage">
+              Upgrade to Swing Trade or Travesting Exclusive to receive expert stock recommendations.
+            </span>
+            <ng-template #subscribeMessage>
+              Subscribe to Swing Trade or Travesting Exclusive to receive expert stock recommendations.
+            </ng-template>
+          </p>
+          <ion-button color="primary" routerLink="/services">
+            <ion-icon name="card" slot="start"></ion-icon>
+            <span *ngIf="(userSubscriptions$ | async) as subscriptions">
+              <span *ngIf="hasOnlyWealthBuilder(subscriptions)">Upgrade Plans</span>
+              <span *ngIf="!hasOnlyWealthBuilder(subscriptions)">View Plans</span>
+            </span>
+          </ion-button>
+        </div>
+    </div>
+  </div>
+</ion-content>

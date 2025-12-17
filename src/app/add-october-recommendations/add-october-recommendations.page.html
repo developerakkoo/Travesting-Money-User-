@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Add October Recommendations</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/dash"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="container">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>October 2025 Stock Recommendations</ion-card-title>
+        <ion-card-subtitle>Add historical stock recommendations to Past History</ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <p>This will add 9 stock recommendations from October 2025 to the Past History section.</p>
+        <p>All recommendations are marked as exited and will appear in the Past History page.</p>
+        
+        <ion-button 
+          expand="block" 
+          color="primary" 
+          size="large"
+          (click)="addOctoberRecommendations()"
+          [disabled]="isAdding">
+          <ion-icon name="add-circle" slot="start"></ion-icon>
+          {{ isAdding ? 'Adding Recommendations...' : 'Add October Recommendations' }}
+        </ion-button>
+        
+        <div *ngIf="addedCount > 0 || errorCount > 0" class="results">
+          <ion-item>
+            <ion-label>
+              <h3>Results</h3>
+              <p>Added: {{ addedCount }} | Failed: {{ errorCount }}</p>
+            </ion-label>
+          </ion-item>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
+

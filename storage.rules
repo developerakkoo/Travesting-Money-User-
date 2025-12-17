@@ -1,0 +1,24 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow anyone to upload, read, write, and delete agreements
+    match /agreements/{fileName} {
+      // Allow read for anyone
+      allow read: if true;
+      
+      // Allow write (upload) for anyone - only PDF files up to 10MB
+      allow write: if request.resource.size < 10 * 1024 * 1024  // Max 10MB
+                   && request.resource.contentType == 'application/pdf';
+      
+      // Allow delete for anyone
+      allow delete: if true;
+    }
+    
+    // Deny all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

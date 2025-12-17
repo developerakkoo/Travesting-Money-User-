@@ -1,0 +1,151 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Terms & Conditions — Research Analyst Services</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="login"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-card class="ra-card">
+    <ion-card-header>
+      <ion-card-title>{{ ra.tradeName }}</ion-card-title>
+      <ion-card-subtitle>
+        SEBI Registered Research Analyst — Reg. No. {{ ra.registrationNo }} •
+        BSE Enlistment No. {{ ra.bseEnlistmentNo }}
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="ion-text-wrap">
+        Address: {{ ra.address }}<br />
+        Contact:
+        <a [href]="'tel:' + ra.phone">{{ ra.phone }}</a> •
+        Email:
+        <a [href]="'mailto:' + ra.email">{{ ra.email }}</a>
+      </p>
+      <ion-button fill="outline" size="small" (click)="print()">
+        Print / Save as PDF
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-segment [(ngModel)]="tab" value="terms" mode="md" class="seg">
+    <ion-segment-button value="terms"><ion-label>Terms</ion-label></ion-segment-button>
+    <ion-segment-button value="disclosure"><ion-label>Disclosure</ion-label></ion-segment-button>
+    <ion-segment-button value="investor"><ion-label>Investor Charter</ion-label></ion-segment-button>
+  </ion-segment>
+
+  <!-- TERMS -->
+  <ng-container *ngIf="tab === 'terms'">
+    <ion-accordion-group [multiple]="true" expand="inset">
+      <ion-accordion value="acceptance">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">1. Acceptance of Research Services</ion-label>
+        </ion-item>
+        <div class="ion-padding" slot="content">
+          <p class="ion-text-wrap">
+            Client subscribes at sole discretion; services under SEBI (Research Analysts) Regulations, 2014.
+          </p>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="obligations">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">2. Obligations on RA and Client</ion-label>
+        </ion-item>
+        <div class="ion-padding" slot="content">
+          <p class="ion-text-wrap">
+            Both parties adhere to the SEBI Act, RA Regulations and applicable circulars/notifications.
+          </p>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="kyc">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">3. Client Information & KYC</ion-label>
+        </ion-item>
+        <div class="ion-padding" slot="content">
+          <p class="ion-text-wrap">
+            Client provides complete information for KYC; RA verifies via KRA as per SEBI norms.
+          </p>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="fees">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">6. Fees & Payment Terms</ion-label>
+        </ion-item>
+        <div class="ion-padding" slot="content">
+          <ul class="bullets">
+            <li>Fees as agreed; details in Annexure 1.</li>
+            <li>Advance not beyond one year; no cash payments.</li>
+          </ul>
+        </div>
+      </ion-accordion>
+
+      <ion-accordion value="risks">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">7. Risk Factors</ion-label>
+        </ion-item>
+        <div class="ion-padding" slot="content">
+          <ul class="bullets">
+            <li>Market risk may lead to capital loss.</li>
+            <li>Past performance is not indicative of future returns.</li>
+          </ul>
+        </div>
+      </ion-accordion>
+      
+      <!-- Full Terms (from Markdown) -->
+      <ion-accordion value="full-terms-md">
+        <ion-item slot="header">
+          <ion-label class="ion-text-wrap">Full Terms & Conditions (Detailed)</ion-label>
+        </ion-item>
+        <div class="ion-padding" slot="content">
+          <div [innerHTML]="htmlTerms"></div>
+        </div>
+      </ion-accordion>
+    </ion-accordion-group>
+  </ng-container>
+
+  <!-- DISCLOSURE -->
+  <ng-container *ngIf="tab === 'disclosure'">
+    <ion-list inset>
+      <ion-item lines="full">
+        <ion-label class="ion-text-wrap">
+          <h2>History, Present Business & Background</h2>
+          <p>Registered RA (SEBI Reg. No. {{ ra.registrationNo }}), BSE No. {{ ra.bseEnlistmentNo }}.</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item lines="full">
+        <ion-label class="ion-text-wrap">
+          <h2>Disciplinary History</h2>
+          <p>No penalties or material litigations related to RA services as of date.</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+
+  <!-- INVESTOR CHARTER -->
+  <ng-container *ngIf="tab === 'investor'">
+    <ion-list inset>
+      <ion-item lines="full">
+        <ion-label class="ion-text-wrap">
+          <h2>Vision & Mission</h2>
+          <p>Vision — Invest with knowledge & safety. Mission — Help investors choose suitable products.</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+
+
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <ion-note class="disclaimer">
+      Investment in securities market are subject to market risks. Read all related documents carefully before investing.
+    </ion-note>
+  </ion-toolbar>
+</ion-footer>

@@ -1,0 +1,124 @@
+<ion-app>
+  <ion-split-pane contentId="main-content">
+    <ion-menu contentId="main-content" type="overlay">
+      <ion-content>
+        <!-- Header Section -->
+        <div class="menu-header">
+          <div class="brand-section">
+            <div class="logo-container">
+              <img src="assets/travesting-logo.png" alt="Travesting Money Logo" class="logo-image">
+            </div>
+            <h2 class="brand-name">Travesting Money</h2>
+            <p class="brand-tagline">SEBI Registered</p>
+          </div>
+        </div>
+
+        <!-- Main Navigation -->
+        <ion-list class="main-nav">
+          <ion-list-header>
+            <ion-icon name="navigate" slot="start"></ion-icon>
+            <ion-label>Navigation</ion-label>
+          </ion-list-header>
+
+          @for (page of appPages; track page; let i = $index) {
+            <ion-menu-toggle auto-hide="false">
+              <ion-item 
+                routerDirection="root" 
+                [routerLink]="[page.url]" 
+                lines="none" 
+                detail="false" 
+                routerLinkActive="selected"
+                class="nav-item"
+                [class]="'nav-item-' + page.color"
+              >
+                <ion-icon 
+                  aria-hidden="true" 
+                  slot="start" 
+                  [name]="page.icon"
+                  [color]="page.color"
+                  class="nav-icon"
+                ></ion-icon>
+                <ion-label class="nav-label">{{ page.title }}</ion-label>
+                <ion-badge 
+                  *ngIf="page.title === 'Services'" 
+                  color="success" 
+                  slot="end"
+                  class="featured-badge"
+                >
+                  New
+                </ion-badge>
+              </ion-item>
+            </ion-menu-toggle>
+          }
+        </ion-list>
+
+        <!-- Subscription Services -->
+        <ion-list class="subscription-nav">
+          <ion-list-header>
+            <ion-icon name="diamond" slot="start"></ion-icon>
+            <ion-label>Premium Services</ion-label>
+          </ion-list-header>
+
+          @for (page of subscriptionPages; track page; let i = $index) {
+            <ion-menu-toggle auto-hide="false">
+              <ion-item 
+                lines="none" 
+                detail="false" 
+                class="nav-item subscription-item"
+                [class]="'nav-item-' + page.color"
+                [class.locked]="page.isLocked"
+                (click)="onSubscriptionPageClick(page)"
+                button
+              >
+                <ion-icon 
+                  aria-hidden="true" 
+                  slot="start" 
+                  [name]="page.icon"
+                  [color]="page.color"
+                  class="nav-icon"
+                ></ion-icon>
+                <ion-label class="nav-label">{{ page.title }}</ion-label>
+                
+                <!-- Lock/Unlock Icon -->
+                <ion-icon 
+                  *ngIf="page.isLocked"
+                  name="lock-closed" 
+                  slot="end" 
+                  color="medium"
+                  class="lock-icon"
+                ></ion-icon>
+                <ion-icon 
+                  *ngIf="!page.isLocked"
+                  name="lock-open" 
+                  slot="end" 
+                  [color]="page.color"
+                  class="unlock-icon"
+                ></ion-icon>
+              </ion-item>
+            </ion-menu-toggle>
+          }
+        </ion-list>
+
+       
+
+      
+
+        <!-- Footer -->
+        <div class="menu-footer">
+          
+          <!-- Logout Button -->
+          <ion-item 
+            lines="none" 
+            class="footer-item logout-item"
+            (click)="onLogout()"
+            button
+          >
+            <ion-icon name="log-out-outline" slot="start" color="danger"></ion-icon>
+            <ion-label color="danger">Logout</ion-label>
+          </ion-item>
+        </div>
+      </ion-content>
+    </ion-menu>
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+  </ion-split-pane>
+</ion-app>

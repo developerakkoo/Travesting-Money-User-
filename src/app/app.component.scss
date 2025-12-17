@@ -1,0 +1,429 @@
+/* Travesting Money Website Theme - Side Menu Styling (Light Mode Only) */
+
+ion-menu ion-content {
+  --background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  --color: #0f172a;
+}
+
+ion-menu.md ion-content {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+}
+
+ion-menu.ios ion-content {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+}
+
+/* Menu Header Section - Travesting Money Brand */
+.menu-header {
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+  padding: 2rem 1.5rem 1.5rem;
+  border-bottom: 2px solid rgba(30, 64, 175, 0.2);
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.menu-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+  z-index: 1;
+}
+
+.brand-section {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.logo-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  margin-bottom: 1rem;
+  box-shadow: 0 10px 25px rgba(30, 64, 175, 0.3);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.logo-image {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  filter: brightness(1.2) contrast(1.1);
+}
+
+.logo-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: rotate(45deg);
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+.logo-container:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 15px 35px rgba(30, 64, 175, 0.4);
+}
+
+.logo-container ion-icon {
+  font-size: 2.5rem;
+  color: #ffffff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  z-index: 2;
+  position: relative;
+}
+
+.brand-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e40af;
+  margin: 0 0 0.5rem 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.brand-tagline {
+  font-size: 0.875rem;
+  color: #059669;
+  margin: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Main Navigation - Travesting Money Style */
+.main-nav {
+  background: transparent;
+  margin-bottom: 1rem;
+}
+
+.main-nav ion-list-header {
+  --background: transparent;
+  --color: #475569;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 1rem 1.5rem 0.5rem;
+  margin: 0;
+  color: #475569;
+  border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+}
+
+.main-nav ion-list-header ion-icon {
+  font-size: 1rem;
+  margin-right: 0.5rem;
+  color: #1e40af;
+}
+
+.nav-item {
+  --background: transparent;
+  --color: #0f172a;
+  --padding-start: 1.5rem;
+  --padding-end: 1.5rem;
+  --padding-top: 0.875rem;
+  --padding-bottom: 0.875rem;
+  margin: 0.25rem 0.75rem;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  --border-radius: 12px;
+  border: 1px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.nav-item:hover {
+  --background: rgba(59, 130, 246, 0.05);
+  transform: translateX(6px);
+  border-color: rgba(59, 130, 246, 0.2);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.nav-item:hover::before {
+  left: 100%;
+}
+
+.nav-item.selected {
+  --background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+  --color: #1e40af;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  transform: translateX(4px);
+}
+
+.nav-icon {
+  font-size: 1.25rem;
+  margin-right: 0.75rem;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+  transition: all 0.3s ease;
+}
+
+.nav-item:hover .nav-icon {
+  transform: scale(1.1);
+}
+
+.nav-item.selected .nav-icon {
+  filter: drop-shadow(0 2px 4px rgba(59, 130, 246, 0.3));
+}
+
+.nav-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.featured-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+/* Footer - Travesting Money Style */
+.menu-footer {
+  margin-top: auto;
+  padding: 1rem 0;
+  border-top: 2px solid rgba(71, 85, 105, 0.2);
+  background: linear-gradient(135deg, rgba(248, 250, 252, 0.8) 0%, rgba(241, 245, 249, 0.8) 100%);
+}
+
+.footer-item {
+  --background: transparent;
+  --color: #64748b;
+  --padding-start: 1.5rem;
+  --padding-end: 1.5rem;
+  --padding-top: 0.75rem;
+  --padding-bottom: 0.75rem;
+  margin: 0.125rem 0.75rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  --border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.footer-item:hover {
+  --background: rgba(100, 116, 139, 0.05);
+  --color: #475569;
+  border-color: rgba(100, 116, 139, 0.2);
+  transform: translateX(2px);
+}
+
+.footer-item ion-icon {
+  font-size: 1rem;
+  margin-right: 0.75rem;
+  color: #64748b;
+}
+
+.footer-item ion-label {
+  font-weight: 500;
+  font-size: 0.875rem;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Logout Button Styling */
+.logout-item {
+  --background: rgba(239, 68, 68, 0.05);
+  --color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  margin-top: 0.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.logout-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.logout-item:hover {
+  --background: rgba(239, 68, 68, 0.1);
+  --color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.4);
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+}
+
+.logout-item:hover::before {
+  left: 100%;
+}
+
+.logout-item ion-icon {
+  color: #dc2626;
+  transition: all 0.3s ease;
+}
+
+.logout-item:hover ion-icon {
+  transform: scale(1.1);
+  color: #b91c1c;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .menu-header {
+    padding: 1.5rem 1rem 1rem;
+  }
+  
+  .logo-container {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .logo-container ion-icon {
+    font-size: 2rem;
+  }
+  
+  .brand-name {
+    font-size: 1.25rem;
+  }
+  
+  .nav-item,
+  .footer-item {
+    --padding-start: 1rem;
+    --padding-end: 1rem;
+    margin: 0.125rem 0.5rem;
+  }
+}
+
+/* Subscription Services Section */
+.subscription-nav {
+  margin-top: 1rem;
+  border-top: 1px solid rgba(30, 64, 175, 0.1);
+  padding-top: 1rem;
+}
+
+.subscription-nav ion-list-header {
+  --color: #1e40af;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.subscription-item {
+  position: relative;
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  margin: 0.25rem 0.5rem;
+}
+
+.subscription-item.locked {
+  opacity: 0.7;
+  background: rgba(107, 114, 128, 0.05);
+}
+
+.subscription-item.locked:hover {
+  opacity: 0.9;
+  background: rgba(107, 114, 128, 0.1);
+  transform: translateX(2px);
+}
+
+.subscription-item:not(.locked):hover {
+  background: rgba(16, 185, 129, 0.1);
+  transform: translateX(2px);
+}
+
+.lock-icon,
+.unlock-icon {
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.lock-icon {
+  opacity: 0.6;
+}
+
+.unlock-icon {
+  animation: pulse 2s ease-in-out infinite;
+  opacity: 1;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+}
+
+/* Animation for menu items - Travesting Money Style */
+.nav-item,
+.footer-item {
+  animation: slideInLeft 0.4s ease-out;
+  animation-fill-mode: both;
+}
+
+.nav-item:nth-child(1) { animation-delay: 0.1s; }
+.nav-item:nth-child(2) { animation-delay: 0.2s; }
+.nav-item:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%) translateY(-100%) rotate(45deg);
+  }
+  50% {
+    transform: translateX(100%) translateY(100%) rotate(45deg);
+  }
+  100% {
+    transform: translateX(-100%) translateY(-100%) rotate(45deg);
+  }
+}

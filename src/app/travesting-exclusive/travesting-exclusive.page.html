@@ -1,0 +1,797 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="modern-title">
+      <ion-icon name="diamond" class="title-icon"></ion-icon>
+      Travesting Exclusive
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshContent()" [disabled]="isLoading" class="modern-button">
+        <ion-icon name="refresh" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="modern-content">
+  <ion-header collapse="condense">
+    <ion-toolbar class="modern-toolbar">
+      <ion-buttons slot="start">
+        <ion-menu-button></ion-menu-button>
+      </ion-buttons>
+      <ion-title size="large" class="modern-title">
+        <ion-icon name="diamond" class="title-icon"></ion-icon>
+        Travesting Exclusive
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <ion-icon name="diamond" class="hero-icon"></ion-icon>
+      <h1 class="hero-title">Travesting Exclusive</h1>
+      <p class="hero-subtitle">Premium stock recommendations and portfolio management insights</p>
+    </div>
+    <div class="hero-stats" *ngIf="!isLoading && hasAccess">
+      <div class="stat-card">
+        <div class="stat-value">{{ (stockRecommendations$ | async)?.length || 0 }}</div>
+        <div class="stat-label">Stock Recommendations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ holdings.length }}</div>
+        <div class="stat-label">Portfolio Holdings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">{{ getUniqueSectors().length }}</div>
+        <div class="stat-label">Sectors Covered</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading exclusive content...</p>
+  </div>
+
+  <!-- Access Denied State -->
+  <div *ngIf="!isLoading && !hasAccess" class="access-denied">
+    <ion-icon name="star" class="crown-icon"></ion-icon>
+    <h2>Travesting Exclusive</h2>
+    <p>This premium service requires the Travesting Exclusive subscription to access live sessions, premium reports, and exclusive market insights.</p>
+    <ion-button color="primary" (click)="goToServices()" class="subscribe-button">
+      <ion-icon name="star" slot="start"></ion-icon>
+      Upgrade to Exclusive
+    </ion-button>
+  </div>
+
+  <!-- Exclusive Content -->
+  <div *ngIf="!isLoading && hasAccess" class="exclusive-container">
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <ion-segment 
+        [(ngModel)]="selectedTab" 
+        class="exclusive-tabs"
+      >
+        <ion-segment-button value="recommendations">
+          <ion-icon name="star"></ion-icon>
+          <ion-label>Stock Recommendations</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="portfolio">
+          <ion-icon name="pie-chart"></ion-icon>
+          <ion-label>Portfolio</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="mutual-funds">
+          <ion-icon name="wallet"></ion-icon>
+          <ion-label>Mutual Funds</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      
+
+      <!-- Stock Recommendations Tab -->
+      <div *ngIf="selectedTab === 'recommendations'" class="recommendations-tab">
+        <div class="section-header">
+          <h2 class="section-title">
+            <ion-icon name="star" class="section-icon"></ion-icon>
+            Stock Recommendations
+          </h2>
+          <p class="section-subtitle">Curated investment opportunities based on market analysis</p>
+        </div>
+
+        <!-- Recommendation Filters -->
+        <div class="filter-section">
+          <ion-chip *ngFor="let filter of recommendationFilters" 
+                    [class.active]="selectedFilter === filter.value"
+                    (click)="filterRecommendations(filter.value)"
+                    class="filter-chip">
+            <ion-icon [name]="filter.icon"></ion-icon>
+            <ion-label>{{ filter.label }}</ion-label>
+          </ion-chip>
+        </div>
+
+        <!-- Stock Recommendations List -->
+        <div class="recommendations-list" *ngIf="(filteredRecommendations$ | async) as recommendations">
+          <ion-card 
+            *ngFor="let rec of recommendations; trackBy: trackByStockSymbol" 
+            class="recommendation-card"
+            [class.action-buy]="rec.recommendation === 'BUY'"
+            [class.action-sell]="rec.recommendation === 'SELL'"
+            [class.action-hold]="rec.recommendation === 'HOLD'"
+          >
+            <ion-card-header>
+              <div class="recommendation-header">
+                <div class="stock-info">
+                  <h3 class="stock-name">{{ rec.stockName }}</h3>
+                  <p class="stock-symbol">{{ rec.stockSymbol }}</p>
+                </div>
+                <div class="action-badge">
+                  <ion-badge [color]="getActionColor(rec.recommendation)" class="action-indicator">
+                    <ion-icon [name]="getActionIcon(rec.recommendation)"></ion-icon>
+                    {{ rec.recommendation }}
+                  </ion-badge>
+                </div>
+              </div>
+            </ion-card-header>
+            
+            <ion-card-content>
+              <div class="recommendation-details">
+                <div class="price-info">
+                  <div class="price-row">
+                    <span class="price-label">Entry Price:</span>
+                    <span class="price-value">₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</span>
+                  </div>
+                  <div class="price-row entry-range-row" *ngIf="rec.entryRangeMin && rec.entryRangeMax">
+                    <span class="price-label">Entry Range:</span>
+                    <span class="price-value">₹{{ rec.entryRangeMin.toLocaleString() }} - ₹{{ rec.entryRangeMax.toLocaleString() }}</span>
+                  </div>
+                  <div class="price-row">
+                    <span class="price-label">Potential:</span>
+                    <span class="price-value target">{{ getPotentialPercentage(rec) | number:'1.2-2' }}%</span>
+                  </div>
+                  <div class="price-row" *ngIf="rec.stopLoss">
+                    <span class="price-label">Stop Loss:</span>
+                    <span class="price-value stop-loss">₹{{ rec.stopLoss.toLocaleString() }}</span>
+                  </div>
+                </div>
+                
+                <div class="recommendation-meta">
+                  <div class="meta-item">
+                    <ion-icon name="person" color="medium"></ion-icon>
+                    <span>{{ rec.adminName || rec.createdBy }}</span>
+                  </div>
+                  <div class="meta-item" *ngIf="rec.category">
+                    <ion-icon [name]="getCategoryIcon(rec.category)" color="primary"></ion-icon>
+                    <span>{{ rec.category }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <ion-icon name="time" color="medium"></ion-icon>
+                    <span>Posted on {{ getFormattedDateTime(rec.createdAt) }}</span>
+                  </div>
+                </div>
+                
+                <!-- Alerts Section -->
+                <div class="alerts-section" *ngIf="rec.actions && rec.actions.length > 0">
+                  <h4 class="alerts-title">
+                    <ion-icon name="notifications" color="primary"></ion-icon>
+                    Alerts
+                  </h4>
+                  
+                  <!-- Desktop Table View -->
+                  <div class="alerts-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Date</th>
+                          <th>Entry Price</th>
+                          <th>Entry Range</th>
+                          <th>Note</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let action of rec.actions">
+                          <td>
+                            <ion-chip [color]="action.type === 'AVERAGING' ? 'warning' : 'success'" size="small">
+                              {{ action.type === 'AVERAGING' ? 'Averaging' : 'Partial Booking' }}
+                            </ion-chip>
+                          </td>
+                          <td>{{ formatActionDate(action.date) }}</td>
+                          <td>₹{{ action.entryPrice.toLocaleString() }}</td>
+                          <td>₹{{ action.entryRangeMin.toLocaleString() }} - ₹{{ action.entryRangeMax.toLocaleString() }}</td>
+                          <td>{{ action.note || '-' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <!-- Mobile Row View -->
+                  <div class="alerts-mobile">
+                    <div class="alert-item" *ngFor="let action of rec.actions">
+                      <div class="alert-header">
+                        <ion-chip [color]="action.type === 'AVERAGING' ? 'warning' : 'success'" size="small">
+                          {{ action.type === 'AVERAGING' ? 'Averaging' : 'Partial Booking' }}
+                        </ion-chip>
+                        <span class="alert-date">{{ formatActionDate(action.date) }}</span>
+                      </div>
+                      <div class="alert-details">
+                        <div class="alert-row">
+                          <span class="alert-label">Entry Price:</span>
+                          <span class="alert-value">₹{{ action.entryPrice.toLocaleString() }}</span>
+                        </div>
+                        <div class="alert-row">
+                          <span class="alert-label">Entry Range:</span>
+                          <span class="alert-value">₹{{ action.entryRangeMin.toLocaleString() }} - ₹{{ action.entryRangeMax.toLocaleString() }}</span>
+                        </div>
+                        <div class="alert-row" *ngIf="action.note">
+                          <span class="alert-label">Note:</span>
+                          <span class="alert-value">{{ action.note }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="recommendation-text">
+                  <!-- Desktop Table View -->
+                  <div class="action-details-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Exchange</th>
+                          <th>Action</th>
+                          <th>Date</th>
+                          <th>Time</th>
+                          <th>Entry Price</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>{{ rec.stockExchange || 'NSE' }}</td>
+                          <td>{{ rec.recommendation }}</td>
+                          <td>{{ getFormattedDate(rec.createdAt) }}</td>
+                          <td>{{ getFormattedTime(rec.createdAt) }}</td>
+                          <td>₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <!-- Mobile Row View -->
+                  <div class="action-details-mobile">
+                    <div class="detail-row">
+                      <span class="detail-label">Exchange:</span>
+                      <span class="detail-value">{{ rec.stockExchange || 'NSE' }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Action:</span>
+                      <span class="detail-value">{{ rec.recommendation }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Date:</span>
+                      <span class="detail-value">{{ getFormattedDate(rec.createdAt) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Time:</span>
+                      <span class="detail-value">{{ getFormattedTime(rec.createdAt) }}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Entry Price:</span>
+                      <span class="detail-value">₹{{ (rec.entryPrice || rec.currentPrice).toLocaleString() }}</span>
+                    </div>
+                  </div>
+                  <div class="reason-text">
+                    <p>{{ rec.reason }}</p>
+                  </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                  <ion-button 
+                    fill="outline" 
+                    color="primary" 
+                    size="small"
+                    (click)="showTradeDetails(rec)"
+                    class="action-btn">
+                    <ion-icon name="information-circle" slot="start"></ion-icon>
+                    Trade Details
+                  </ion-button>
+                  
+                  <ion-button 
+                    fill="solid" 
+                    color="secondary" 
+                    size="small"
+                    (click)="openResearchReport(rec)"
+                    class="action-btn"
+                    [disabled]="!rec.researchReportUrl">
+                    <ion-icon name="document-text" slot="start"></ion-icon>
+                    Research Report
+                  </ion-button>
+                </div>
+
+                <!-- Profit Earned Display -->
+                <div *ngIf="rec.profitEarned" class="profit-earned-section" [class.loss-booked]="isLossBooked(rec)">
+                  <div class="profit-earned-label">{{ isLossBooked(rec) ? 'Loss Booked' : 'Profit Earned' }}</div>
+                  <div class="profit-earned-value">{{ rec.profitEarned }}</div>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+
+        <!-- Loading State for Recommendations -->
+        <div *ngIf="isLoadingRecommendations" class="recommendations-loading">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Loading stock recommendations...</p>
+        </div>
+
+        <!-- Empty State for Recommendations -->
+        <div *ngIf="!isLoadingRecommendations && (filteredRecommendations$ | async)?.length === 0" class="recommendations-empty">
+          <ion-icon name="search-outline" size="large"></ion-icon>
+          <h3>No recommendations found</h3>
+          <p>Try adjusting your filters or check back later for new recommendations.</p>
+        </div>
+      </div>
+
+      <!-- Portfolio Tab -->
+      <div *ngIf="selectedTab === 'portfolio'" class="portfolio-tab">
+        <!-- Loading State for Portfolio -->
+        <div *ngIf="isLoadingPortfolio" class="recommendations-loading">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Loading portfolio...</p>
+        </div>
+
+        <!-- Portfolio Empty State -->
+        <div *ngIf="!isLoadingPortfolio && holdings.length === 0" class="recommendations-empty">
+          <ion-icon name="pie-chart-outline" size="large"></ion-icon>
+          <h3>No portfolio holdings</h3>
+          <p>Add holdings to view your portfolio analytics.</p>
+        </div>
+
+        <div *ngIf="holdings.length > 0" class="holdings-content">
+          <!-- Summary Stats -->
+          <div class="summary-stats">
+            <ion-card class="stat-card">
+              <ion-card-content>
+                <div class="stat-content">
+                  <ion-icon name="trending-up" color="primary"></ion-icon>
+                  <div class="stat-info">
+                    <h3>Total Holdings</h3>
+                    <p class="stat-value">{{ getTotalHoldings() }}</p>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+
+            <ion-card class="stat-card">
+              <ion-card-content>
+                <div class="stat-content">
+                  <ion-icon name="pie-chart" color="success"></ion-icon>
+                  <div class="stat-info">
+                    <h3>Total Allocation</h3>
+                    <p class="stat-value">{{ getTotalPercentage() | number:'1.1-1' }}%</p>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="charts-section">
+            <div class="chart-section">
+              <h3>Sector Allocation</h3>
+              <div class="chart-container">
+                <div *ngIf="isLoadingPortfolio" class="chart-loading">
+                  <ion-spinner></ion-spinner>
+                  <p>Loading sector data...</p>
+                </div>
+                <div *ngIf="portfolioError && !isLoadingPortfolio" class="chart-error">
+                  <ion-icon name="alert-circle"></ion-icon>
+                  <p>Failed to load sector data</p>
+                </div>
+                <div *ngIf="!isLoadingPortfolio && !portfolioError && getUniqueSectors().length === 0" class="chart-empty">
+                  <ion-icon name="business-outline"></ion-icon>
+                  <p>No sector data available</p>
+                </div>
+                <canvas #sectorChart *ngIf="!isLoadingPortfolio && !portfolioError && getUniqueSectors().length > 0"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-section">
+              <h3>Market Capitalization Distribution</h3>
+              <div class="chart-container">
+                <div *ngIf="isLoadingPortfolio" class="chart-loading">
+                  <ion-spinner></ion-spinner>
+                  <p>Loading market cap data...</p>
+                </div>
+                <div *ngIf="portfolioError && !isLoadingPortfolio" class="chart-error">
+                  <ion-icon name="alert-circle"></ion-icon>
+                  <p>Failed to load market cap data</p>
+                </div>
+                <div *ngIf="!isLoadingPortfolio && !portfolioError && filteredHoldings.length === 0" class="chart-empty">
+                  <ion-icon name="business-outline"></ion-icon>
+                  <p>No market cap data available</p>
+                </div>
+                <canvas #marketCapChart *ngIf="!isLoadingPortfolio && !portfolioError && filteredHoldings.length > 0"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-section">
+              <h3>Asset Allocation</h3>
+              <div class="chart-container">
+                <div *ngIf="isLoadingPortfolio" class="chart-loading">
+                  <ion-spinner></ion-spinner>
+                  <p>Loading asset data...</p>
+                </div>
+                <div *ngIf="portfolioError && !isLoadingPortfolio" class="chart-error">
+                  <ion-icon name="alert-circle"></ion-icon>
+                  <p>Failed to load asset data</p>
+                </div>
+                <div *ngIf="!isLoadingPortfolio && !portfolioError && filteredHoldings.length === 0" class="chart-empty">
+                  <ion-icon name="stats-chart"></ion-icon>
+                  <p>No asset data available</p>
+                </div>
+                <canvas #allocationChart *ngIf="!isLoadingPortfolio && !portfolioError && filteredHoldings.length > 0"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Holdings Table -->
+          <div class="table-section">
+            <div class="table-header">
+              <h3>Holdings Details</h3>
+            </div>
+
+            <div class="search-section">
+              <ion-searchbar
+                [(ngModel)]="searchTerm"
+                (ionInput)="onSearchChange()"
+                placeholder="Search by name, sector, instrument, or market cap..."
+                debounce="300">
+              </ion-searchbar>
+              <ion-button *ngIf="searchTerm" fill="clear" size="small" (click)="clearFilters()">
+                <ion-icon name="close-circle"></ion-icon>
+                Clear
+              </ion-button>
+            </div>
+
+            <div class="table-container" *ngIf="filteredHoldings.length > 0; else emptyHoldings">
+              <table class="holdings-table">
+                <thead>
+                  <tr>
+                    <th>Sr. No</th>
+                    <th>Name</th>
+                    <th>Sector</th>
+                    <th>Instrument</th>
+                    <th>Market Cap</th>
+                    <th>% of Holdings</th>
+                    <th>Created At</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let holding of getPaginatedHoldings(); let i = index; trackBy: trackByHoldingId" class="table-row">
+                    <td class="sr-no-cell">
+                      {{ (currentPage - 1) * itemsPerPage + i + 1 }}
+                    </td>
+                    <td class="name-cell">
+                      <span class="company-name">{{ holding.name }}</span>
+                    </td>
+                    <td class="sector-cell">
+                      <ion-chip size="small" color="primary">
+                        {{ holding.sector }}
+                      </ion-chip>
+                    </td>
+                    <td class="instrument-cell">
+                      <ion-chip size="small" color="secondary">
+                        {{ holding.instrument }}
+                      </ion-chip>
+                    </td>
+                    <td class="market-cap-cell">
+                      <ion-chip *ngIf="holding.marketCapitalization" size="small" color="tertiary">
+                        {{ holding.marketCapitalization }}
+                      </ion-chip>
+                      <span *ngIf="!holding.marketCapitalization" class="no-data">-</span>
+                    </td>
+                    <td class="percentage-cell">
+                      <ion-badge [color]="holding.percentageOfHoldings > 10 ? 'success' : 'warning'">
+                        {{ holding.percentageOfHoldings | number:'1.1-1' }}%
+                      </ion-badge>
+                    </td>
+                    <td class="date-cell">
+                      {{ formatDate(holding.createdAt) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="pagination-controls" *ngIf="filteredHoldings.length > itemsPerPage">
+                <ion-button size="small" fill="outline" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+                  Previous
+                </ion-button>
+                <div class="page-info">
+                  Page {{ currentPage }} of {{ getTotalPages() }}
+                </div>
+                <ion-button size="small" fill="outline" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === getTotalPages()">
+                  Next
+                </ion-button>
+              </div>
+            </div>
+
+            <ng-template #emptyHoldings>
+              <div class="empty-state">
+                <ion-icon name="pie-chart-outline"></ion-icon>
+                <h3>No Holdings Found</h3>
+                <p>Try adjusting your search criteria</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="isLoadingPortfolio" class="loading-container">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Loading portfolio...</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="portfolioError && !isLoadingPortfolio" class="error-container">
+          <ion-icon name="alert-circle" color="danger"></ion-icon>
+          <p>{{ portfolioError }}</p>
+          <ion-button (click)="refreshHoldings()" fill="outline" color="primary">
+            Retry
+          </ion-button>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoadingPortfolio && !portfolioError && holdings.length === 0" class="empty-state">
+          <ion-icon name="wallet-outline" size="large"></ion-icon>
+          <h3>No Holdings Found</h3>
+          <p>Your portfolio is empty. Start building your wealth!</p>
+        </div>
+      </div>
+
+      <!-- Mutual Funds Tab -->
+      <div *ngIf="selectedTab === 'mutual-funds'" class="mutual-funds-tab">
+        <!-- Loading State -->
+        <div *ngIf="isLoadingMutualFunds" class="loading-container">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Loading mutual funds...</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="mutualFundsError && !isLoadingMutualFunds" class="error-container">
+          <ion-icon name="alert-circle" color="danger"></ion-icon>
+          <p>{{ mutualFundsError }}</p>
+          <ion-button (click)="refreshMutualFunds()" fill="outline" color="primary">
+            Retry
+          </ion-button>
+        </div>
+
+        <!-- Mutual Funds Content -->
+        <div *ngIf="!isLoadingMutualFunds && !mutualFundsError" class="mutual-funds-container">
+          <div *ngIf="mutualFunds.length === 0" class="empty-state">
+            <ion-icon name="wallet-outline" size="large"></ion-icon>
+            <h3>No Mutual Funds Found</h3>
+            <p>No mutual fund data available in your portfolio.</p>
+          </div>
+
+          <div *ngIf="mutualFunds.length > 0" class="mutual-funds-content">
+            <!-- Mutual Funds Summary -->
+            <div class="portfolio-summary">
+              <h2>Mutual Funds Portfolio</h2>
+              <div class="total-value">
+                <span class="label">Total Portfolio Weight:</span>
+                <span class="value">{{ getTotalMutualFundsWeight() | number:'1.1-1' }}%</span>
+              </div>
+              <div class="portfolio-actions">
+                <ion-button 
+                  expand="block" 
+                  color="primary" 
+                  fill="outline"
+                  (click)="showMutualFundsPortfolioReport()"
+                  class="report-button">
+                  <ion-icon name="document-text" slot="start"></ion-icon>
+                  View Mutual Funds Portfolio
+                </ion-button>
+              </div>
+            </div>
+
+            <!-- Pie Chart Section -->
+            <div class="charts-section">
+              <div class="chart-section">
+                <h3>Portfolio Weight Distribution</h3>
+                <div class="chart-container">
+                  <div *ngIf="isLoadingMutualFunds" class="chart-loading">
+                    <ion-spinner></ion-spinner>
+                    <p>Loading chart data...</p>
+                  </div>
+                  <div *ngIf="mutualFundsError && !isLoadingMutualFunds" class="chart-error">
+                    <ion-icon name="alert-circle"></ion-icon>
+                    <p>Failed to load chart data</p>
+                  </div>
+                  <div *ngIf="!isLoadingMutualFunds && !mutualFundsError && filteredMutualFunds.length === 0" class="chart-empty">
+                    <ion-icon name="pie-chart-outline"></ion-icon>
+                    <p>No data available</p>
+                  </div>
+                  <canvas 
+                    #mutualFundChart 
+                    *ngIf="!isLoadingMutualFunds && !mutualFundsError && filteredMutualFunds.length > 0"
+                    style="max-width: 100%; height: auto;"
+                  ></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mutual Funds Table Section -->
+            <div class="table-section">
+              <div class="table-header">
+                <h3>Mutual Funds Details</h3>
+              </div>
+
+              <!-- Search Bar -->
+              <div class="search-section">
+                <ion-searchbar
+                  [(ngModel)]="mutualFundsSearchTerm"
+                  (ionInput)="onMutualFundsSearchChange()"
+                  placeholder="Search by fund name, category, or role..."
+                  debounce="300">
+                </ion-searchbar>
+                <ion-button *ngIf="mutualFundsSearchTerm" fill="clear" size="small" (click)="clearMutualFundsFilters()">
+                  <ion-icon name="close-circle"></ion-icon>
+                  Clear
+                </ion-button>
+              </div>
+
+              <!-- Empty State -->
+              <div *ngIf="filteredMutualFunds.length === 0" class="empty-state">
+                <ion-icon name="pie-chart-outline" size="large"></ion-icon>
+                <h3>No Mutual Funds Found</h3>
+                <p>Try adjusting your search criteria</p>
+              </div>
+
+              <!-- Mutual Funds Table -->
+              <div *ngIf="filteredMutualFunds.length > 0" class="table-container">
+                <table class="holdings-table">
+                  <thead>
+                    <tr>
+                      <th>Sr. No</th>
+                      <th>Fund Name</th>
+                      <th>Category</th>
+                      <th>Portfolio Weight</th>
+                      <th>Expense Ratio</th>
+                      <th>Role</th>
+                      <th>Created At</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let fund of getPaginatedMutualFunds(); let i = index" class="table-row">
+                      <td class="sr-no-cell">
+                        {{ (mutualFundsCurrentPage - 1) * itemsPerPage + i + 1 }}
+                      </td>
+                      <td class="name-cell">
+                        <span class="company-name">{{ fund.fundName }}</span>
+                      </td>
+                      <td class="sector-cell">
+                        <ion-chip size="small" color="primary">
+                          {{ fund.category }}
+                        </ion-chip>
+                      </td>
+                      <td class="percentage-cell">
+                        <ion-badge [color]="fund.portfolioWeight > 20 ? 'success' : fund.portfolioWeight > 10 ? 'warning' : 'medium'">
+                          {{ fund.portfolioWeight | number:'1.1-1' }}%
+                        </ion-badge>
+                      </td>
+                      <td class="percentage-cell">
+                        <span>{{ fund.expenseRatio | number:'1.2-2' }}%</span>
+                      </td>
+                      <td class="sector-cell">
+                        <ion-chip size="small" color="secondary">
+                          {{ fund.role }}
+                        </ion-chip>
+                      </td>
+                      <td class="date-cell">
+                        {{ formatDate(fund.createdAt) }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- Pagination Controls -->
+                <div *ngIf="getMutualFundsTotalPages() > 1" class="pagination-controls">
+                  <ion-button 
+                    fill="clear" 
+                    [disabled]="mutualFundsCurrentPage === 1"
+                    (click)="goToMutualFundsPage(mutualFundsCurrentPage - 1)">
+                    <ion-icon name="chevron-back" slot="start"></ion-icon>
+                    Previous
+                  </ion-button>
+                  
+                  <div class="page-info">
+                    Page {{ mutualFundsCurrentPage }} of {{ getMutualFundsTotalPages() }}
+                  </div>
+                  
+                  <ion-button 
+                    fill="clear" 
+                    [disabled]="mutualFundsCurrentPage === getMutualFundsTotalPages()"
+                    (click)="goToMutualFundsPage(mutualFundsCurrentPage + 1)">
+                    Next
+                    <ion-icon name="chevron-forward" slot="end"></ion-icon>
+                  </ion-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Viewer Modal for Mutual Funds -->
+  <ion-modal 
+    [isOpen]="showMutualFundsPdfViewer" 
+    (didDismiss)="closeMutualFundsPdfViewer()" 
+    [canDismiss]="true"
+    class="pdf-modal-fullscreen">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Mutual Funds Portfolio</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeMutualFundsPdfViewer()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content [fullscreen]="true" class="pdf-content-fullscreen">
+        <div class="pdf-viewer-wrapper-fullscreen">
+          <iframe 
+            [src]="mutualFundsPdfSource"
+            class="pdf-iframe-fullscreen"
+            frameborder="0"
+            scrolling="yes"
+            allowfullscreen
+            title="Mutual Funds Portfolio"
+            loading="lazy">
+          </iframe>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Mobile PDF Restriction Modal -->
+  <ion-modal [isOpen]="showMobilePdfRestriction" (didDismiss)="closeMobilePdfRestriction()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>PDF Viewing Not Available</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeMobilePdfRestriction()">
+              <ion-icon name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div style="text-align: center; padding: 20px;">
+          <ion-icon name="phone-portrait-outline" style="font-size: 64px; color: var(--ion-color-primary); margin-bottom: 20px;"></ion-icon>
+          <h2>PDF Viewing Not Available on Mobile</h2>
+          <p style="margin-top: 20px; font-size: 16px; line-height: 1.6;">
+            Please open the dashboard on laptop or desktop to view PDF. On mobile device it is not available.
+          </p>
+          <ion-button expand="block" color="primary" (click)="closeMobilePdfRestriction()" style="margin-top: 30px;">
+            <ion-icon name="checkmark-circle" slot="start"></ion-icon>
+            Understood
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

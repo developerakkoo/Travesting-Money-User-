@@ -1,0 +1,21 @@
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="container">
+    <h1>PDF Generation Test</h1>
+    <p>Click the button below to generate a test PDF with sample data to preview the agreement document.</p>
+    
+    <ion-button (click)="generateTestPDF()" [disabled]="isGenerating" expand="block" size="large">
+      <ion-icon name="document-text" slot="start"></ion-icon>
+      {{ isGenerating ? 'Generating...' : 'Generate Test PDF' }}
+    </ion-button>
+    
+    <div *ngIf="pdfUrl" class="pdf-container">
+      <h3>Generated PDF Preview:</h3>
+      <iframe [src]="pdfUrl" width="100%" height="600px" style="border: 1px solid #ccc;" title="PDF Preview"></iframe>
+      <br><br>
+      <ion-button (click)="downloadPDF()" color="success" expand="block">
+        <ion-icon name="download" slot="start"></ion-icon>
+        Download PDF
+      </ion-button>
+    </div>
+  </div>
+</ion-content>
