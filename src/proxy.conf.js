@@ -13,6 +13,18 @@ const PROXY_CONFIG = {
     onError: (err, req, res) => {
       console.error('Proxy error:', err);
     }
+  },
+  "/api/agreements": {
+    target: "https://api.travestingmoney.com",
+    secure: true,
+    changeOrigin: true,
+    logLevel: "debug",
+    onProxyReq: (proxyReq, req, res) => {
+      console.log('Proxying agreement request:', req.method, req.url, '->', proxyReq.path);
+    },
+    onError: (err, req, res) => {
+      console.error('Agreement proxy error:', err);
+    }
   }
 };
 

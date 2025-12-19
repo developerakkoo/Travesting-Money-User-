@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Firestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, arrayUnion, arrayRemove } from '@angular/fire/firestore';
+import { Firestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, arrayUnion, arrayRemove, docData } from '@angular/fire/firestore';
 import { Observable, from, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
@@ -105,13 +105,13 @@ export class UserManagementService {
    */
   getUserProfile(uid: string): Observable<UserProfile | null> {
     const userRef = doc(this.firestore, 'users', uid);
-    return from(getDoc(userRef)).pipe(
-      map(docSnap => {
-        if (docSnap.exists()) {
-          const data = docSnap.data() as UserProfile;
+    return docData(userRef, { idField: 'uid' }).pipe(
+      map(data => {
+        if (data) {
+          const userData = data as UserProfile;
           
           // Convert subscription details timestamps to Date objects
-          const subscriptionDetails = data.subscriptionDetails?.map(sub => ({
+          const subscriptionDetails = userData.subscriptionDetails?.map(sub => ({
             ...sub,
             purchaseDate: sub.purchaseDate instanceof Date ? sub.purchaseDate : (sub.purchaseDate as any).toDate(),
             expiryDate: sub.expiryDate instanceof Date ? sub.expiryDate : (sub.expiryDate as any).toDate()
@@ -119,11 +119,11 @@ export class UserManagementService {
           
           // Convert Firestore timestamps to Date objects
           return {
-            ...data,
-            createdAt: data.createdAt instanceof Date ? data.createdAt : (data.createdAt as any).toDate(),
-            updatedAt: data.updatedAt instanceof Date ? data.updatedAt : (data.updatedAt as any).toDate(),
-            lastLoginAt: data.lastLoginAt instanceof Date ? data.lastLoginAt : 
-                        (data.lastLoginAt as any)?.toDate() || undefined,
+            ...userData,
+            createdAt: userData.createdAt instanceof Date ? userData.createdAt : (userData.createdAt as any).toDate(),
+            updatedAt: userData.updatedAt instanceof Date ? userData.updatedAt : (userData.updatedAt as any).toDate(),
+            lastLoginAt: userData.lastLoginAt instanceof Date ? userData.lastLoginAt : 
+                        (userData.lastLoginAt as any)?.toDate() || undefined,
             subscriptionDetails
           };
         }

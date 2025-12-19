@@ -21,9 +21,9 @@ export const environment = {
     // apiSecret: 'secret_test_0f316b565ddf42658f52704745d471cf',
     apiVersion: '1.0',
     baseUrl: 'https://api.travestingmoney.com',
-    redirectUrl: 'http://localhost:8100/services' // Development redirect URL
+    redirectUrl: 'https://travesting-user.web.app/services' // Development redirect URL
   },
-  apiUrl: 'http://localhost:4000' // Backend API URL for agreement uploads
+  apiUrl: 'https://api.travestingmoney.com' // Backend API URL for agreement uploads
 };
 
 /*

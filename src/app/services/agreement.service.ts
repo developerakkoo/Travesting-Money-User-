@@ -44,7 +44,10 @@ export class AgreementService {
     formData.append('userId', userId);
     formData.append('serviceId', serviceId);
 
-    const url = `${environment.apiUrl}/api/agreements/upload`;
+    // Use relative URL in development to leverage proxy, absolute URL in production
+    const url = environment.production 
+      ? `${environment.apiUrl}/api/agreements/upload`
+      : '/api/agreements/upload';
 
     return this.http.post<AgreementUploadResponse>(url, formData);
   }

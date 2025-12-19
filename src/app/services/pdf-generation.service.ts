@@ -37,7 +37,10 @@ export class PdfGenerationService {
     serviceDetails: ServiceDetails,
     paymentDetails: PaymentDetails
   ): Promise<Uint8Array> {
-    const pdf = new jsPDF();
+    // Create PDF with compression enabled to reduce file size
+    const pdf = new jsPDF({
+      compress: true
+    });
     let yPosition = 20;
 
     // Add header with logo
@@ -76,7 +79,8 @@ export class PdfGenerationService {
         const logoX = pageWidth - logoWidth - 4; // 20px margin from right edge
         const logoY = yStart - 15; // Slightly above the text
         
-        pdf.addImage(logoImage, 'PNG', logoX, logoY, logoWidth, logoHeight);
+        // Use JPEG format since we compressed to JPEG
+        pdf.addImage(logoImage, 'JPEG', logoX, logoY, logoWidth, logoHeight);
       }
     } catch (error) {
       console.error('Error loading logo image:', error);
@@ -783,8 +787,8 @@ export class PdfGenerationService {
         pdf.setFontSize(10);
         pdf.text('SIGNATURE VALID', 20, signatureStartY + 30);
         
-        // Add the valid checkmark image
-        pdf.addImage(validImage, 'PNG', 20, signatureStartY + 35, 20, 20);
+        // Add the valid checkmark image (use JPEG format since we compressed to JPEG)
+        pdf.addImage(validImage, 'JPEG', 20, signatureStartY + 35, 20, 20);
         console.log('Valid image added to PDF');
       } else {
         pdf.text('Signature: _______________', 20, signatureStartY + 25);
@@ -807,7 +811,8 @@ export class PdfGenerationService {
       const signatureImage = await this.loadSignatureImage();
       console.log('Signature image loaded:', !!signatureImage);
       if (signatureImage) {
-        pdf.addImage(signatureImage, 'PNG', 120, signatureStartY + 20, 60, 35);
+        // Use JPEG format since we compressed to JPEG
+        pdf.addImage(signatureImage, 'JPEG', 120, signatureStartY + 20, 60, 35);
         console.log('Signature image added to PDF');
       } else {
         pdf.text('(Digital Signature)', 120, signatureStartY + 25);
@@ -830,15 +835,83 @@ export class PdfGenerationService {
     return yPos + 25;
   }
 
+  /**
+   * Compress and resize image to reduce PDF file size
+   */
+  private async compressImage(blob: Blob, maxWidth: number, maxHeight: number, quality: number = 0.8): Promise<string | null> {
+    return new Promise((resolve) => {
+      try {
+        const img = new Image();
+        const reader = new FileReader();
+        
+        reader.onload = (e) => {
+          try {
+            img.onload = () => {
+              try {
+                // Calculate new dimensions while maintaining aspect ratio
+                let width = img.width;
+                let height = img.height;
+                
+                if (width > maxWidth || height > maxHeight) {
+                  const ratio = Math.min(maxWidth / width, maxHeight / height);
+                  width = width * ratio;
+                  height = height * ratio;
+                }
+                
+                // Create canvas and draw resized image
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                
+                if (!ctx) {
+                  console.error('Could not get canvas context for image compression');
+                  resolve(null);
+                  return;
+                }
+                
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // Convert to JPEG with compression (smaller file size than PNG)
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                resolve(compressedDataUrl);
+              } catch (error) {
+                console.error('Error compressing image:', error);
+                resolve(null);
+              }
+            };
+            
+            img.onerror = () => {
+              console.error('Error loading image for compression');
+              resolve(null);
+            };
+            
+            img.src = e.target?.result as string;
+          } catch (error) {
+            console.error('Error in image reader onload:', error);
+            resolve(null);
+          }
+        };
+        
+        reader.onerror = () => {
+          console.error('Error reading blob for compression');
+          resolve(null);
+        };
+        
+        reader.readAsDataURL(blob);
+      } catch (error) {
+        console.error('Error initializing image compression:', error);
+        resolve(null);
+      }
+    });
+  }
+
   private async loadSignatureImage(): Promise<string | null> {
     try {
       const response = await this.http.get('/assets/signature.png', { responseType: 'blob' }).toPromise();
       if (response) {
-        return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(response);
-        });
+        // Compress signature image: max 200x200px, JPEG quality 0.85
+        return await this.compressImage(response, 200, 200, 0.85);
       }
     } catch (error) {
       console.error('Error loading signature image:', error);
@@ -850,11 +923,8 @@ export class PdfGenerationService {
     try {
       const response = await this.http.get('/assets/icon/logo.png', { responseType: 'blob' }).toPromise();
       if (response) {
-        return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(response);
-        });
+        // Compress logo image: max 150x50px, JPEG quality 0.9 (logo needs better quality)
+        return await this.compressImage(response, 150, 50, 0.9);
       }
     } catch (error) {
       console.error('Error loading logo image:', error);
@@ -866,11 +936,8 @@ export class PdfGenerationService {
     try {
       const response = await this.http.get('/assets/valid.png', { responseType: 'blob' }).toPromise();
       if (response) {
-        return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(response);
-        });
+        // Compress valid checkmark image: max 50x50px, JPEG quality 0.85
+        return await this.compressImage(response, 50, 50, 0.85);
       }
     } catch (error) {
       console.error('Error loading valid image:', error);
