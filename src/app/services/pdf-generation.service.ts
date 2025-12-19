@@ -17,6 +17,7 @@ export interface PaymentDetails {
   paymentId: string;
   paymentDate: Date;
   websiteUrl: string;
+  orderId?: string; // Optional order ID from Razorpay
 }
 
 export interface AgreementData {

@@ -282,6 +282,51 @@ export class UserManagementService {
   }
 
   /**
+   * Add agreement URL to user's profile
+   */
+  async addAgreementUrl(
+    uid: string,
+    agreementData: {
+      viewUrl: string;
+      downloadUrl: string;
+      fileName: string;
+      generatedDate: Date;
+      serviceId: string;
+      paymentId?: string;
+      orderId?: string;
+    }
+  ): Promise<void> {
+    try {
+      const userRef = doc(this.firestore, 'users', uid);
+      
+      // Get current user profile
+      const userDoc = await getDoc(userRef);
+      if (!userDoc.exists()) {
+        throw new Error('User profile not found');
+      }
+
+      const userData = userDoc.data() as any;
+      const currentAgreementUrls = userData.agreementUrls || [];
+      
+      // Add new agreement URL to array
+      const updatedAgreementUrls = [...currentAgreementUrls, agreementData];
+
+      await updateDoc(userRef, {
+        agreementUrls: updatedAgreementUrls,
+        updatedAt: new Date()
+      });
+      
+      console.log('Agreement URL added successfully:', {
+        fileName: agreementData.fileName,
+        serviceId: agreementData.serviceId
+      });
+    } catch (error) {
+      console.error('Error adding agreement URL:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Check if user has a specific subscription
    */
   hasSubscription(uid: string, subscriptionId: string): Observable<boolean> {

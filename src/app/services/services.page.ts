@@ -1341,6 +1341,25 @@ export class ServicesPage implements OnInit, OnDestroy {
             response.razorpay_order_id
           );
           
+          // Generate agreement after successful purchase
+          console.log('ServicesPage: Generating agreement after purchase...');
+          try {
+            const service = await firstValueFrom(this.subscriptionService.getServiceById(serviceId));
+            const amount = service ? service.pricing.yearly : 0;
+            
+            await this.subscriptionService.generateAgreementAfterPurchase(
+              currentUser.uid,
+              serviceId,
+              response.razorpay_payment_id,
+              response.razorpay_order_id,
+              amount
+            );
+            console.log('ServicesPage: Agreement generated successfully');
+          } catch (agreementError) {
+            console.error('ServicesPage: Error generating agreement (non-blocking):', agreementError);
+            // Don't block payment success if agreement generation fails
+          }
+          
           // Show special message for Travesting Exclusive bundle
           if (serviceId === 'travesting-exclusive') {
             this.showToast('Travesting Exclusive purchased! Wealth Builder and Swing Trade services have been automatically activated for you.', 'success');
@@ -1533,6 +1552,25 @@ export class ServicesPage implements OnInit, OnDestroy {
             response.razorpay_payment_id,
             response.razorpay_order_id
           );
+          
+          // Generate agreement after successful purchase
+          console.log('ServicesPage: Generating agreement after purchase...');
+          try {
+            const service = await firstValueFrom(this.subscriptionService.getServiceById(serviceId));
+            const amount = service ? service.pricing.yearly : 0;
+            
+            await this.subscriptionService.generateAgreementAfterPurchase(
+              currentUser.uid,
+              serviceId,
+              response.razorpay_payment_id,
+              response.razorpay_order_id,
+              amount
+            );
+            console.log('ServicesPage: Agreement generated successfully');
+          } catch (agreementError) {
+            console.error('ServicesPage: Error generating agreement (non-blocking):', agreementError);
+            // Don't block payment success if agreement generation fails
+          }
           
           // Show special message for Travesting Exclusive bundle
           if (serviceId === 'travesting-exclusive') {

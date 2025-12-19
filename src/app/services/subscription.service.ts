@@ -8,6 +8,8 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { firstValueFrom } from 'rxjs';
 import { Firestore, doc, setDoc } from '@angular/fire/firestore';
+import { AgreementService } from './agreement.service';
+import { ServiceDetails, PaymentDetails } from './pdf-generation.service';
 
 export interface Service {
   id: string;
@@ -212,7 +214,8 @@ export class SubscriptionService {
     private userSessionService: UserSessionService,
     private kycService: KYCService,
     private http: HttpClient,
-    private firestore: Firestore
+    private firestore: Firestore,
+    private agreementService: AgreementService
   ) { }
 
   getServices(): Observable<Service[]> {
@@ -677,5 +680,69 @@ export class SubscriptionService {
   // Get all base services (without purchase status)
   getBaseServices(): Service[] {
     return [...this.services];
+  }
+
+  /**
+   * Generate agreement after successful purchase
+   * This method should be called after purchaseService() succeeds
+   */
+  async generateAgreementAfterPurchase(
+    userId: string,
+    serviceId: string,
+    paymentId: string,
+    orderId: string,
+    amount: number
+  ): Promise<void> {
+    try {
+      console.log('SubscriptionService: Generating agreement after purchase...');
+      console.log('User ID:', userId, 'Service ID:', serviceId);
+
+      // Get user profile
+      const userProfile = await firstValueFrom(this.userManagementService.getUserProfile(userId));
+      if (!userProfile) {
+        throw new Error('User profile not found');
+      }
+
+      // Get service details
+      const service = this.services.find(s => s.id === serviceId);
+      if (!service) {
+        throw new Error('Service not found');
+      }
+
+      // Prepare service details for agreement
+      const serviceDetails: ServiceDetails = {
+        serviceId: serviceId,
+        serviceName: service.name,
+        planName: 'Yearly',
+        amount: amount,
+        purchaseDate: new Date(),
+        validityPeriod: '1 Year'
+      };
+
+      // Prepare payment details for agreement
+      const paymentDetails: PaymentDetails = {
+        amount: amount,
+        paymentId: paymentId,
+        paymentDate: new Date(),
+        websiteUrl: 'travestingmoney.com',
+        orderId: orderId // Add orderId to payment details
+      };
+
+      // Generate and upload agreement
+      const agreementData = await this.agreementService.generateAndUploadAgreement(
+        userProfile,
+        serviceDetails,
+        paymentDetails
+      );
+
+      // Save agreement URL to user profile
+      await this.userManagementService.addAgreementUrl(userId, agreementData);
+
+      console.log('SubscriptionService: Agreement generated and saved successfully');
+    } catch (error) {
+      console.error('SubscriptionService: Error generating agreement after purchase:', error);
+      // Don't throw - agreement generation failure shouldn't block purchase
+      // Log error for later retry
+    }
   }
 }

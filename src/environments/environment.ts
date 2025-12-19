@@ -22,7 +22,8 @@ export const environment = {
     apiVersion: '1.0',
     baseUrl: 'https://api.travestingmoney.com',
     redirectUrl: 'http://localhost:8100/services' // Development redirect URL
-  }
+  },
+  apiUrl: 'http://localhost:4000' // Backend API URL for agreement uploads
 };
 
 /*
