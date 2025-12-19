@@ -33,6 +33,10 @@ export class ServicesPage implements OnInit, OnDestroy {
   loadingServiceId: string | null = null; // Track which service is being processed
   currentUserId: string | null = null;
   isKYCVerified: boolean = false;
+  
+  // Agreement generation loading state
+  agreementGenerating = false;
+  agreementLoadingMessage = 'Generating agreement...';
 
   // KYC related properties
   showKYCModal = false;
@@ -1341,12 +1345,19 @@ export class ServicesPage implements OnInit, OnDestroy {
             response.razorpay_order_id
           );
           
-          // Generate agreement after successful purchase
+          // Generate agreement after successful purchase with loading state
           console.log('ServicesPage: Generating agreement after purchase...');
+          this.agreementGenerating = true;
+          this.agreementLoadingMessage = 'Generating agreement...';
+          
           try {
             const service = await firstValueFrom(this.subscriptionService.getServiceById(serviceId));
             const amount = service ? service.pricing.yearly : 0;
             
+            // Update loading message before generating PDF
+            this.agreementLoadingMessage = 'Creating agreement document...';
+            
+            // Generate agreement
             await this.subscriptionService.generateAgreementAfterPurchase(
               currentUser.uid,
               serviceId,
@@ -1354,10 +1365,13 @@ export class ServicesPage implements OnInit, OnDestroy {
               response.razorpay_order_id,
               amount
             );
+            
             console.log('ServicesPage: Agreement generated successfully');
           } catch (agreementError) {
             console.error('ServicesPage: Error generating agreement (non-blocking):', agreementError);
             // Don't block payment success if agreement generation fails
+          } finally {
+            this.agreementGenerating = false;
           }
           
           // Show special message for Travesting Exclusive bundle
@@ -1553,12 +1567,19 @@ export class ServicesPage implements OnInit, OnDestroy {
             response.razorpay_order_id
           );
           
-          // Generate agreement after successful purchase
+          // Generate agreement after successful purchase with loading state
           console.log('ServicesPage: Generating agreement after purchase...');
+          this.agreementGenerating = true;
+          this.agreementLoadingMessage = 'Generating agreement...';
+          
           try {
             const service = await firstValueFrom(this.subscriptionService.getServiceById(serviceId));
             const amount = service ? service.pricing.yearly : 0;
             
+            // Update loading message before generating PDF
+            this.agreementLoadingMessage = 'Creating agreement document...';
+            
+            // Generate agreement
             await this.subscriptionService.generateAgreementAfterPurchase(
               currentUser.uid,
               serviceId,
@@ -1566,10 +1587,15 @@ export class ServicesPage implements OnInit, OnDestroy {
               response.razorpay_order_id,
               amount
             );
+            
             console.log('ServicesPage: Agreement generated successfully');
+            this.showToast('Payment successful! Agreement generated successfully.', 'success');
           } catch (agreementError) {
             console.error('ServicesPage: Error generating agreement (non-blocking):', agreementError);
+            this.showToast('Payment successful, but agreement generation failed. It will be generated later.', 'warning');
             // Don't block payment success if agreement generation fails
+          } finally {
+            this.agreementGenerating = false;
           }
           
           // Show special message for Travesting Exclusive bundle
@@ -1581,8 +1607,6 @@ export class ServicesPage implements OnInit, OnDestroy {
           this.refreshData();
           
           this.resetLoadingState();
-          
-          this.showToast('Payment successful! Service purchased successfully!', 'success');
           
           console.log('ServicesPage: Direct purchase completed successfully');
         } catch (error) {

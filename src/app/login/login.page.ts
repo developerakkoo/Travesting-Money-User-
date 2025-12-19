@@ -20,6 +20,10 @@ export class LoginPage implements OnInit, OnDestroy {
 
   currentView: 'login' | 'register' | 'forgot-password' = 'login';
   isLoading = false;
+  
+  // Agreement generation loading state
+  agreementGenerating = false;
+  agreementLoadingMessage = 'Generating agreement...';
 
   // Form data
   loginData = {
@@ -334,6 +338,36 @@ export class LoginPage implements OnInit, OnDestroy {
           // Wait for Firestore to update
           console.log('LoginPage: Waiting for Firestore profile update...');
           await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds for Firestore consistency
+          
+          // Generate agreement after successful purchase with loading state
+          console.log('LoginPage: Generating agreement after purchase...');
+          this.agreementGenerating = true;
+          this.agreementLoadingMessage = 'Generating agreement...';
+          
+          try {
+            // Get service details for agreement
+            const service = await firstValueFrom(this.subscriptionService.getServiceById(serviceId));
+            const amount = service ? service.pricing.yearly : 0;
+            
+            // Update loading message before generating PDF
+            this.agreementLoadingMessage = 'Creating agreement document...';
+            
+            // Generate agreement
+            await this.subscriptionService.generateAgreementAfterPurchase(
+              currentUser.uid,
+              serviceId,
+              response.razorpay_payment_id,
+              response.razorpay_order_id,
+              amount
+            );
+            
+            console.log('LoginPage: Agreement generated successfully');
+          } catch (agreementError) {
+            console.error('LoginPage: Error generating agreement (non-blocking):', agreementError);
+            // Don't block payment success if agreement generation fails
+          } finally {
+            this.agreementGenerating = false;
+          }
           
           // Clear stored subscription data
           this.clearStoredSubscriptionData();

@@ -378,4 +378,13 @@
       </div>
     </div>
   </div>
+
+  <!-- Agreement Generation Loading Overlay -->
+  <ion-loading
+    [isOpen]="agreementGenerating"
+    [message]="agreementLoadingMessage"
+    [spinner]="'crescent'"
+    [backdropDismiss]="false"
+    [showBackdrop]="true">
+  </ion-loading>
 </ion-content>
