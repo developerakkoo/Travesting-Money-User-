@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { SubscriptionService, Service, UserSubscription, PaymentVerificationRequest } from './subscription.service';
 import { UserManagementService, UserProfile } from '../services/user-management.service';
 import { FirebaseAuthService } from '../services/firebase-auth.service';
@@ -9,7 +10,7 @@ import { KYCService } from '../services/kyc.service';
 import { ErrorMessageService } from '../services/error-message.service';
 import { Observable, combineLatest, of, Subscription } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
-import { ToastController, LoadingController, AlertController } from '@ionic/angular';
+import { ToastController, LoadingController, AlertController, MenuController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 declare var Razorpay: any;
@@ -51,6 +52,8 @@ export class ServicesPage implements OnInit, OnDestroy {
   private kycSubscription: Subscription | null = null;
   private kycLoading: HTMLIonLoadingElement | null = null;
 
+  private kycRedirectLoading: HTMLIonLoadingElement | null = null;
+
   constructor(
     private subscriptionService: SubscriptionService,
     private userManagementService: UserManagementService,
@@ -62,7 +65,9 @@ export class ServicesPage implements OnInit, OnDestroy {
     private alertController: AlertController,
     private digiLockerService: DigiLockerService,
     private kycService: KYCService,
-    private errorMessageService: ErrorMessageService
+    private errorMessageService: ErrorMessageService,
+    private router: Router,
+    private menuController: MenuController
   ) {
     this.initializeServices();
   }
@@ -241,6 +246,35 @@ export class ServicesPage implements OnInit, OnDestroy {
         console.warn('Error dismissing KYC loading:', error);
       }
       this.kycLoading = null;
+    }
+  }
+
+  // KYC Redirect Loading Controller Methods
+  private async showKYCRedirectLoading() {
+    // Dismiss existing redirect loading if any
+    await this.dismissKYCRedirectLoading();
+    
+    const loading = await this.loadingController.create({
+      message: 'KYC verification completed! Redirecting to services...',
+      spinner: 'crescent',
+      cssClass: 'kyc-redirect-loading',
+      backdropDismiss: false,
+      keyboardClose: false,
+      showBackdrop: true
+    });
+    
+    await loading.present();
+    this.kycRedirectLoading = loading;
+  }
+
+  private async dismissKYCRedirectLoading() {
+    if (this.kycRedirectLoading) {
+      try {
+        await this.kycRedirectLoading.dismiss();
+      } catch (error) {
+        console.warn('Error dismissing KYC redirect loading:', error);
+      }
+      this.kycRedirectLoading = null;
     }
   }
 
@@ -535,40 +569,64 @@ export class ServicesPage implements OnInit, OnDestroy {
           // Mark KYC as verified
           this.kycStatusMessage = 'Verification completed successfully!';
           
-          // Update loading message
-          if (this.kycLoading) {
-            this.kycLoading.message = 'Verification successful! Finalizing...';
-          }
-          
-          // Update user profile with KYC verification status using centralized service
-          console.log('ServicesPage: About to update KYC status...');
-          await this.updateUserKYCStatus();
-          console.log('ServicesPage: KYC status update completed');
-          
-          // Refresh KYC status in all components
-          await this.kycService.refreshKYCStatus();
-          
-          // Service should already be purchased after payment
-          // KYC completion just unlocks access - no need to purchase again
-          if (this.pendingServiceId) {
-            console.log('ServicesPage: KYC completed for service:', this.pendingServiceId);
-            // Clear pending service ID and refresh data
-            this.pendingServiceId = null;
-            localStorage.removeItem('pending_service_id');
-          }
-          
-          // Clear session ID to prevent modal from showing again
-          localStorage.removeItem('digilocker_session_id');
-          this.kycSessionId = null;
-          
-          // Dismiss loading controller before showing success
+          // Dismiss existing KYC loading
           await this.dismissKYCLoading();
           
-          // Close modal and refresh data to show service access
-          console.log('ServicesPage: Refreshing data after KYC completion');
-          this.showKYCVerification = false;
-          this.refreshData();
-          this.showToast('KYC verification completed successfully! You can now access your services.', 'success');
+          // Show non-dismissible loading overlay and prevent navigation
+          await this.showKYCRedirectLoading();
+          
+          // Disable menu to prevent navigation
+          await this.menuController.enable(false);
+          
+          try {
+            // Update user profile with KYC verification status using centralized service
+            console.log('ServicesPage: About to update KYC status...');
+            await this.updateUserKYCStatus();
+            console.log('ServicesPage: KYC status update completed');
+            
+            // Refresh KYC status in all components
+            await this.kycService.refreshKYCStatus();
+            
+            // Service should already be purchased after payment
+            // KYC completion just unlocks access - no need to purchase again
+            if (this.pendingServiceId) {
+              console.log('ServicesPage: KYC completed for service:', this.pendingServiceId);
+              // Clear pending service ID
+              this.pendingServiceId = null;
+              localStorage.removeItem('pending_service_id');
+            }
+            
+            // Clear session ID to prevent modal from showing again
+            localStorage.removeItem('digilocker_session_id');
+            this.kycSessionId = null;
+            
+            // Close modal
+            this.showKYCVerification = false;
+            
+            // Navigate to services page
+            console.log('ServicesPage: Navigating to services page...');
+            await this.router.navigate(['/services'], { replaceUrl: true });
+            
+            // Wait a moment for navigation to complete
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Refresh data to show updated services
+            this.refreshData();
+            
+            // Dismiss loading overlay
+            await this.dismissKYCRedirectLoading();
+            
+            // Re-enable menu
+            await this.menuController.enable(true);
+            
+            // Show success toast
+            this.showToast('KYC verification completed successfully!', 'success');
+          } catch (error) {
+            console.error('ServicesPage: Error during KYC completion flow:', error);
+            await this.dismissKYCRedirectLoading();
+            await this.menuController.enable(true);
+            this.showToast('KYC verification completed but failed to redirect. Please refresh the page.', 'error');
+          }
         } else {
           throw new Error(`Document fetch failed with status: ${statusCode}`);
         }

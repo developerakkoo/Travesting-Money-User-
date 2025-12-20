@@ -535,6 +535,26 @@ export class DashPage implements OnInit, OnDestroy {
     return hasWealthBuilder && !hasRecommendationService;
   }
 
+  // Check if user has purchased any of the three main services
+  hasAnyPurchasedService(subscriptions: Service[]): boolean {
+    if (!subscriptions || subscriptions.length === 0) {
+      console.log('DashPage: hasAnyPurchasedService - No subscriptions provided');
+      return false;
+    }
+    
+    console.log('DashPage: hasAnyPurchasedService - Checking subscriptions:', subscriptions.map(s => ({ id: s.id, isPurchased: s.isPurchased })));
+    
+    const hasService = subscriptions.some(sub => {
+      const isMainService = sub.id === 'wealth-builder' || sub.id === 'swing-trade' || sub.id === 'travesting-exclusive';
+      const isPurchased = sub.isPurchased === true;
+      console.log(`DashPage: Checking ${sub.id}: isMainService=${isMainService}, isPurchased=${isPurchased}`);
+      return isMainService && isPurchased;
+    });
+    
+    console.log('DashPage: hasAnyPurchasedService result:', hasService);
+    return hasService;
+  }
+
   // Get primary subscription plan
   getPrimarySubscription(subscriptions: Service[]): Service | null {
     if (subscriptions.length === 0) return null;

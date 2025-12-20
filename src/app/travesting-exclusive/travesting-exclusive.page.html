@@ -29,7 +29,7 @@
   </ion-header>
 
   <!-- Hero Section -->
-  <div class="hero-section">
+  <div class="hero-section" *ngIf="!isLoading && !showKYCMessage && hasAccess && isKYCVerified">
     <div class="hero-content">
       <ion-icon name="diamond" class="hero-icon"></ion-icon>
       <h1 class="hero-title">Travesting Exclusive</h1>
@@ -57,8 +57,28 @@
     <p>Loading exclusive content...</p>
   </div>
 
+  <!-- KYC Verification Message -->
+  <div *ngIf="!isLoading && showKYCMessage" class="kyc-message-container" style="padding: 20px;">
+    <ion-card class="kyc-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="document-text" color="warning"></ion-icon>
+          Complete KYC Verification
+        </ion-card-title>
+        <ion-card-subtitle>Access to this service requires KYC verification</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Please complete your KYC verification to access Travesting Exclusive services.</p>
+        <ion-button expand="block" color="primary" (click)="navigateToKYC()">
+          <ion-icon name="checkmark-circle" slot="start"></ion-icon>
+          Complete KYC Now
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
   <!-- Access Denied State -->
-  <div *ngIf="!isLoading && !hasAccess" class="access-denied">
+  <div *ngIf="!isLoading && !showKYCMessage && !hasAccess" class="access-denied">
     <ion-icon name="star" class="crown-icon"></ion-icon>
     <h2>Travesting Exclusive</h2>
     <p>This premium service requires the Travesting Exclusive subscription to access live sessions, premium reports, and exclusive market insights.</p>
@@ -69,12 +89,13 @@
   </div>
 
   <!-- Exclusive Content -->
-  <div *ngIf="!isLoading && hasAccess" class="exclusive-container">
+  <div *ngIf="!isLoading && !showKYCMessage && hasAccess && isKYCVerified" class="exclusive-container">
 
     <!-- Tab Navigation -->
     <div class="tab-navigation">
       <ion-segment 
         [(ngModel)]="selectedTab" 
+        (ionChange)="setTab($event)"
         class="exclusive-tabs"
       >
         <ion-segment-button value="recommendations">
@@ -438,7 +459,7 @@
                   <ion-icon name="stats-chart"></ion-icon>
                   <p>No asset data available</p>
                 </div>
-                <canvas #allocationChart *ngIf="!isLoadingPortfolio && !portfolioError && filteredHoldings.length > 0"></canvas>
+                <canvas #allocationChart></canvas>
               </div>
             </div>
           </div>

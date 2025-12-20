@@ -1,5 +1,33 @@
 /* Travesting Money Services Page - Professional Theme */
 
+/* KYC Redirect Loading Overlay */
+::ng-deep .kyc-redirect-loading {
+  --backdrop-opacity: 1;
+  --background: rgba(0, 0, 0, 0.95);
+  z-index: 99999 !important;
+  
+  .loading-wrapper {
+    z-index: 100000 !important;
+  }
+  
+  .loading-content {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+  }
+  
+  .loading-spinner {
+    color: var(--ion-color-primary);
+  }
+  
+  .loading-message {
+    color: #ffffff;
+    font-weight: 500;
+    margin-top: 16px;
+  }
+}
+
 /* Header Section */
 .services-header {
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);

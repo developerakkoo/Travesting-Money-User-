@@ -5,7 +5,8 @@ import { UserSessionService } from '../services/user-session.service';
 import { FirebaseFirestoreService } from '../services/firebase-firestore.service';
 import { StockPriceService, StockPrice } from '../services/stock-price.service';
 import { StockRecommendationsService, StockRecommendation as FirestoreStockRecommendation } from '../services/stock-recommendations.service';
-import { Observable, of, combineLatest } from 'rxjs';
+import { KYCService } from '../services/kyc.service';
+import { Observable, of, combineLatest, Subscription, firstValueFrom } from 'rxjs';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -94,6 +95,11 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
   isLoading = true;
   hasAccess = false;
   selectedTab: 'content' | 'recommendations' | 'portfolio' | 'mutual-funds' = 'recommendations';
+  
+  // KYC Verification properties
+  isKYCVerified = false;
+  showKYCMessage = false;
+  private kycSubscription: Subscription | null = null;
 
   // Statistics properties
   totalContentCount: number = 0;
@@ -222,6 +228,7 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
     private firestoreService: FirebaseFirestoreService,
     private stockPriceService: StockPriceService,
     private stockRecommendationsService: StockRecommendationsService,
+    private kycService: KYCService,
     private router: Router,
     private sanitizer: DomSanitizer
   ) {
@@ -242,9 +249,8 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
   }
 
   ngAfterViewInit() {
-    setTimeout(() => {
-      this.ensureChartsCreated();
-    }, 200);
+    // Charts will be created when portfolio tab is selected
+    // No need to create them here since default tab is 'recommendations'
   }
 
   private async initializeTravestingExclusive() {
@@ -259,8 +265,33 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
         console.log('TravestingExclusivePage: No user ID available');
         this.isLoading = false;
         this.hasAccess = false;
+        this.showKYCMessage = true;
         return;
       }
+      
+      // Initialize KYC service for current user
+      this.kycService.initializeForUser(this.currentUserId);
+      
+      // Subscribe to KYC status changes
+      this.kycSubscription = this.kycService.kycStatus$.subscribe(status => {
+        if (status) {
+          this.isKYCVerified = status.isVerified;
+          this.showKYCMessage = !this.isKYCVerified;
+          
+          // If KYC is verified and content hasn't been loaded, load it
+          if (this.isKYCVerified && this.hasAccess) {
+            this.loadExclusiveContent();
+          }
+          
+          console.log('TravestingExclusivePage: KYC status updated from service:', status);
+        } else {
+          this.isKYCVerified = false;
+          this.showKYCMessage = true;
+        }
+      });
+      
+      // Check KYC verification status initially
+      await this.checkKYCVerification();
       
       // Get user subscriptions
       this.userSubscriptions$ = this.subscriptionService.getUserSubscriptions(this.currentUserId).pipe(
@@ -276,8 +307,10 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
         this.hasAccess = hasExclusiveSubscription;
         console.log('TravestingExclusivePage: Has exclusive access:', this.hasAccess);
         
-        // Load exclusive content regardless of access (for display purposes)
-        this.loadExclusiveContent();
+        // Only load exclusive content if KYC is verified and has access
+        if (this.isKYCVerified && this.hasAccess) {
+          this.loadExclusiveContent();
+        }
         
         // Set loading to false after checking access
         this.isLoading = false;
@@ -289,10 +322,17 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
       console.error('TravestingExclusivePage: Error during initialization:', error);
       this.isLoading = false;
       this.hasAccess = false;
+      this.showKYCMessage = true;
     }
   }
 
   private loadExclusiveContent() {
+    // Only load content if KYC is verified
+    if (!this.isKYCVerified) {
+      console.log('TravestingExclusivePage: KYC not verified, skipping content load');
+      return;
+    }
+    
     // Get exclusive content (only for subscribed users)
     this.exclusiveContent$ = this.userSubscriptions$.pipe(
       map(subscriptions => {
@@ -355,30 +395,75 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
       this.mutualFundChart.destroy();
       this.mutualFundChart = null;
     }
+    
+    // Unsubscribe from KYC status changes
+    if (this.kycSubscription) {
+      this.kycSubscription.unsubscribe();
+      this.kycSubscription = null;
+    }
+  }
+  
+  private async checkKYCVerification() {
+    try {
+      const currentUserId = this.userSessionService.currentUserId;
+      if (!currentUserId) {
+        this.showKYCMessage = true;
+        return;
+      }
+
+      // Use KYC service to get status
+      const status = await firstValueFrom(this.kycService.getKYCStatus());
+      this.isKYCVerified = status?.isVerified || false;
+      this.showKYCMessage = !this.isKYCVerified;
+    } catch (error) {
+      console.error('TravestingExclusivePage: Error checking KYC verification:', error);
+      this.showKYCMessage = true;
+    }
+  }
+
+  navigateToKYC() {
+    // Navigate to services page for KYC verification
+    this.router.navigate(['/services']);
   }
 
   // Tab management
-  setTab(tab: 'content' | 'recommendations' | 'portfolio' | 'mutual-funds') {
+  setTab(event: any) {
+    const tab = event.detail.value as 'content' | 'recommendations' | 'portfolio' | 'mutual-funds';
+    if (!tab) {
+      return;
+    }
+    
+    console.log('TravestingExclusivePage: setTab() called with tab:', tab);
     this.selectedTab = tab;
-    console.log('TravestingExclusivePage: Selected tab:', tab);
     
     // Create chart when switching to mutual funds tab
     if (tab === 'mutual-funds') {
-      setTimeout(() => {
-        if (this.mutualFundChartRef?.nativeElement && this.filteredMutualFunds.length > 0) {
-          this.createMutualFundChart();
-        }
-      }, 200);
-    }
-    
-    if (tab === 'portfolio') {
-      setTimeout(() => {
-        if (this.holdings.length === 0) {
-          this.loadPortfolio();
-        } else {
+      if (this.mutualFunds.length === 0) {
+        this.loadMutualFunds();
+      } else {
+        // If data already loaded, recreate chart after view updates
+        // Use multiple attempts to ensure ViewChild is available
+        let attempts = 0;
+        const maxAttempts = 10;
+        const tryCreateChart = () => {
+          attempts++;
+          if (this.mutualFundChartRef?.nativeElement) {
+            this.createMutualFundChart();
+          } else if (attempts < maxAttempts) {
+            setTimeout(tryCreateChart, 100);
+          }
+        };
+        setTimeout(tryCreateChart, 200);
+      }
+    } else if (tab === 'portfolio') {
+      // Recreate portfolio charts when switching back to portfolio tab
+      if (this.holdings.length > 0) {
+        setTimeout(() => {
           this.generateCharts();
-        }
-      }, 100);
+        }, 200);
+      } else {
+        this.loadPortfolio();
+      }
     }
   }
 
@@ -476,6 +561,12 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
 
   // Portfolio Methods
   loadPortfolio() {
+    // Only load portfolio if KYC is verified
+    if (!this.isKYCVerified) {
+      console.log('TravestingExclusivePage: KYC not verified, skipping portfolio load');
+      return;
+    }
+    
     const currentUserId = this.userSessionService.currentUserId;
     
     if (!currentUserId) {
@@ -490,22 +581,21 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
 
     this.firestoreService.getCollection<Holding>('holdings').subscribe({
       next: (holdings) => {
-        if (holdings.length === 0) {
-          this.holdings = this.generateMockHoldings();
-        } else {
-          this.holdings = holdings;
-        }
-
+        this.holdings = holdings;
+        this.applyFilters(); // Initialize filtered holdings
         this.isLoadingPortfolio = false;
-        this.applyFilters();
-        this.ensureChartsCreated();
+        
+        // Create charts after data loads and view is ready
+        setTimeout(() => {
+          if (this.selectedTab === 'portfolio') {
+            this.generateCharts();
+          }
+        }, 300);
       },
-      error: () => {
+      error: (error) => {
+        console.error('TravestingExclusivePage: Error fetching holdings:', error);
         this.portfolioError = 'Failed to load holdings';
-        this.holdings = this.generateMockHoldings();
         this.isLoadingPortfolio = false;
-        this.applyFilters();
-        this.ensureChartsCreated();
       }
     });
   }
@@ -551,7 +641,10 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
 
     this.filteredHoldings = filtered.sort((a, b) => (b.percentageOfHoldings || 0) - (a.percentageOfHoldings || 0));
 
-    this.generateCharts();
+    // Only regenerate charts if portfolio tab is active
+    if (this.selectedTab === 'portfolio') {
+      this.generateCharts();
+    }
   }
 
   clearFilters(): void {
@@ -561,11 +654,12 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
   }
 
   ensureChartsCreated() {
-    if (!this.sectorChartRef || !this.marketCapChartRef || !this.allocationChartRef) {
-      setTimeout(() => this.ensureChartsCreated(), 100);
+    // Only create charts if portfolio tab is active
+    if (this.selectedTab !== 'portfolio') {
       return;
     }
 
+    // Ensure data is available
     if (this.filteredHoldings.length === 0 && this.holdings.length > 0) {
       this.filteredHoldings = [...this.holdings];
     }
@@ -575,6 +669,7 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
       this.holdings = [...this.filteredHoldings];
     }
 
+    // Use generateCharts which has retry logic
     this.generateCharts();
   }
 
@@ -702,10 +797,42 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
   }
 
   private generateCharts(): void {
-    this.createSectorChart();
-    this.createMarketCapChart();
-    this.createAssetAllocationChart();
+    console.log('TravestingExclusivePage: generateCharts() called, selectedTab:', this.selectedTab);
+    // Only generate charts if we're on the portfolio tab
+    if (this.selectedTab !== 'portfolio') {
+      console.log('TravestingExclusivePage: Not on portfolio tab, skipping chart generation');
+      return;
+    }
+    
+    // Use retry logic to ensure ViewChild references are available
+    let attempts = 0;
+    const maxAttempts = 10;
+    const tryGenerateCharts = () => {
+      attempts++;
+      console.log(`TravestingExclusivePage: Chart generation attempt ${attempts}/${maxAttempts}`, {
+        sectorChartRef: !!this.sectorChartRef?.nativeElement,
+        marketCapChartRef: !!this.marketCapChartRef?.nativeElement,
+        allocationChartRef: !!this.allocationChartRef?.nativeElement
+      });
+      
+      if (this.sectorChartRef?.nativeElement && 
+          this.marketCapChartRef?.nativeElement && 
+          this.allocationChartRef?.nativeElement) {
+        console.log('TravestingExclusivePage: All ViewChild refs available, creating charts');
+        this.createSectorChart();
+        this.createMarketCapChart();
+        this.createAssetAllocationChart();
+      } else if (attempts < maxAttempts) {
+        setTimeout(tryGenerateCharts, 100);
+      } else {
+        console.warn('TravestingExclusivePage: Failed to create charts after', maxAttempts, 'attempts');
+      }
+    };
+    
+    // Start trying after a short delay
+    setTimeout(tryGenerateCharts, 100);
   }
+
 
   private groupHoldingsBySector() {
     const sectorMap = new Map<string, { totalPercentage: number; count: number }>();
@@ -727,12 +854,20 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
   }
 
   private createSectorChart() {
-    if (!this.sectorChartRef || this.filteredHoldings.length === 0) {
+    console.log('TravestingExclusivePage: createSectorChart() called', {
+      hasRef: !!this.sectorChartRef?.nativeElement,
+      filteredHoldingsCount: this.filteredHoldings.length
+    });
+    
+    if (!this.sectorChartRef || !this.sectorChartRef.nativeElement || this.filteredHoldings.length === 0) {
+      console.log('TravestingExclusivePage: Cannot create sector chart - missing refs or data');
       return;
     }
 
+    // Destroy existing chart
     if (this.sectorChart) {
       this.sectorChart.destroy();
+      this.sectorChart = null;
     }
 
     const sectorData = this.groupHoldingsBySector();
@@ -793,6 +928,7 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
     };
 
     this.sectorChart = new Chart(this.sectorChartRef.nativeElement, config);
+    console.log('TravestingExclusivePage: Sector chart created successfully');
   }
 
   private normalizeMarketCap(cap: string): string {
@@ -805,12 +941,14 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
   }
 
   private createMarketCapChart() {
-    if (!this.marketCapChartRef || this.filteredHoldings.length === 0) {
+    if (!this.marketCapChartRef || !this.marketCapChartRef.nativeElement || this.filteredHoldings.length === 0) {
       return;
     }
 
+    // Destroy existing chart
     if (this.marketCapchart) {
       this.marketCapchart.destroy();
+      this.marketCapchart = null;
     }
 
     const capMap = new Map<string, { totalPercentage: number; count: number }>();
@@ -923,12 +1061,14 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
   }
 
   private createAssetAllocationChart() {
-    if (!this.allocationChartRef || this.filteredHoldings.length === 0) {
+    if (!this.allocationChartRef || !this.allocationChartRef.nativeElement || this.filteredHoldings.length === 0) {
       return;
     }
 
+    // Destroy existing chart
     if (this.allocationChart) {
       this.allocationChart.destroy();
+      this.allocationChart = null;
     }
 
     const assetMap = new Map<string, number>();
@@ -1059,6 +1199,12 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
 
   // Stock Recommendations Methods
   private loadStockRecommendations() {
+    // Only load recommendations if KYC is verified
+    if (!this.isKYCVerified) {
+      console.log('TravestingExclusivePage: KYC not verified, skipping recommendations load');
+      return;
+    }
+    
     if (!this.currentUserId) {
       console.log('TravestingExclusivePage: No user ID found, cannot load recommendations');
       return;
@@ -1461,6 +1607,12 @@ export class TravestingExclusivePage implements OnInit, OnDestroy, AfterViewInit
 
   // Mutual Funds Methods
   private loadMutualFunds() {
+    // Only load mutual funds if KYC is verified
+    if (!this.isKYCVerified) {
+      console.log('TravestingExclusivePage: KYC not verified, skipping mutual funds load');
+      return;
+    }
+    
     const currentUserId = this.userSessionService.currentUserId;
     
     if (!currentUserId) {

@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, switchMap, BehaviorSubject } from 'rxjs';
+import { Observable, of, switchMap, BehaviorSubject, firstValueFrom } from 'rxjs';
 import { UserManagementService, UserProfile } from './user-management.service';
 import { FirebaseAuthService } from './firebase-auth.service';
 import { UserSessionService } from './user-session.service';
 import { KYCService } from './kyc.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { firstValueFrom } from 'rxjs';
 import { Firestore, doc, setDoc } from '@angular/fire/firestore';
 import { AgreementService } from './agreement.service';
 import { ServiceDetails, PaymentDetails } from './pdf-generation.service';
@@ -464,24 +463,49 @@ export class SubscriptionService {
       if (serviceId === 'travesting-exclusive') {
         console.log('SubscriptionService: Travesting Exclusive purchased, auto-purchasing bundled services...');
         
-        // Auto-purchase Wealth Builder
-        try {
-          await this.userManagementService.addSubscription(currentUserId, 'wealth-builder', 0); // Free as part of bundle
-          bundledServicesAdded.push('wealth-builder');
-          console.log('SubscriptionService: Wealth Builder auto-purchased successfully');
-        } catch (error) {
-          console.error('SubscriptionService: Error auto-purchasing Wealth Builder:', error);
-          // Don't fail the entire purchase if auto-purchase fails
+        // Get current user profile to check existing subscriptions
+        const userProfile = await firstValueFrom(this.userManagementService.getUserProfile(currentUserId));
+        const existingSubscriptions = userProfile?.purchasedSubscriptions || [];
+        const existingSubscriptionDetails = userProfile?.subscriptionDetails || [];
+        
+        // Auto-purchase Wealth Builder (if not already purchased)
+        if (!existingSubscriptions.includes('wealth-builder')) {
+          try {
+            await this.userManagementService.addSubscription(
+              currentUserId, 
+              'wealth-builder', 
+              0, // Free as part of bundle
+              paymentId,
+              orderId
+            );
+            bundledServicesAdded.push('wealth-builder');
+            console.log('SubscriptionService: Wealth Builder auto-purchased successfully');
+          } catch (error) {
+            console.error('SubscriptionService: Error auto-purchasing Wealth Builder:', error);
+            // Don't fail the entire purchase if auto-purchase fails
+          }
+        } else {
+          console.log('SubscriptionService: Wealth Builder already purchased, skipping auto-purchase');
         }
         
-        // Auto-purchase Swing Trade
-        try {
-          await this.userManagementService.addSubscription(currentUserId, 'swing-trade', 0); // Free as part of bundle
-          bundledServicesAdded.push('swing-trade');
-          console.log('SubscriptionService: Swing Trade auto-purchased successfully');
-        } catch (error) {
-          console.error('SubscriptionService: Error auto-purchasing Swing Trade:', error);
-          // Don't fail the entire purchase if auto-purchase fails
+        // Auto-purchase Swing Trade (if not already purchased)
+        if (!existingSubscriptions.includes('swing-trade')) {
+          try {
+            await this.userManagementService.addSubscription(
+              currentUserId, 
+              'swing-trade', 
+              0, // Free as part of bundle
+              paymentId,
+              orderId
+            );
+            bundledServicesAdded.push('swing-trade');
+            console.log('SubscriptionService: Swing Trade auto-purchased successfully');
+          } catch (error) {
+            console.error('SubscriptionService: Error auto-purchasing Swing Trade:', error);
+            // Don't fail the entire purchase if auto-purchase fails
+          }
+        } else {
+          console.log('SubscriptionService: Swing Trade already purchased, skipping auto-purchase');
         }
       }
       

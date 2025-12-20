@@ -59,30 +59,42 @@
     
     <!-- Stock Recommendations Section -->
     <div class="recommendations-section">
-        
-        <!-- Recommendations Header -->
-        <div class="recommendations-header">
-          <h2>Stock Recommendations</h2>
-          <p *ngIf="(userSubscriptions$ | async) as subscriptions">
-            <span *ngIf="hasRecommendationService(subscriptions); else noAccess">
-              Latest recommendations from our expert analysts
-            </span>
-            <ng-template #noAccess>
-              <ion-note color="warning">
-                <ion-icon name="lock-closed"></ion-icon>
-                <span *ngIf="hasOnlyWealthBuilder(subscriptions); else subscribeMessage">
-                  Upgrade to Swing Trade or Travesting Exclusive to access stock recommendations
-                </span>
-                <ng-template #subscribeMessage>
-                  Subscribe to Swing Trade or Travesting Exclusive to access stock recommendations
-                </ng-template>
-              </ion-note>
-            </ng-template>
-          </p>
+      <!-- Show upgrade message if no services are purchased -->
+      <div *ngIf="(userSubscriptions$ | async) as subscriptions; else loadingSubscriptions">
+        <div *ngIf="!hasAnyPurchasedService(subscriptions)" class="no-recommendations">
+          <ion-icon name="trending-up" class="no-rec-icon"></ion-icon>
+          <h3>Upgrade to Access Stock Recommendations</h3>
+          <p>Subscribe to Swing Trade or Travesting Exclusive to receive expert stock recommendations.</p>
+          <ion-button color="primary" routerLink="/services">
+            <ion-icon name="card" slot="start"></ion-icon>
+            View Plans
+          </ion-button>
         </div>
 
-        <!-- Stock Recommendations List -->
-        <div class="recommendations-list" *ngIf="(stockRecommendations$ | async) as recommendations">
+        <!-- Show recommendations content if user has purchased services -->
+        <div *ngIf="hasAnyPurchasedService(subscriptions)">
+          <!-- Stock Recommendations List -->
+          <div class="recommendations-list" *ngIf="(stockRecommendations$ | async) as recommendations; else noRecommendationsTemplate">
+            <!-- Recommendations Header (only shown when recommendations exist) -->
+            <div class="recommendations-header">
+              <h2>Stock Recommendations</h2>
+              <p>
+                <span *ngIf="hasRecommendationService(subscriptions)">
+                  Latest recommendations from our expert analysts
+                </span>
+                <span *ngIf="!hasRecommendationService(subscriptions)">
+                  <ion-note color="warning">
+                    <ion-icon name="lock-closed"></ion-icon>
+                    <span *ngIf="hasOnlyWealthBuilder(subscriptions)">
+                      Upgrade to Swing Trade or Travesting Exclusive to access stock recommendations
+                    </span>
+                    <span *ngIf="!hasOnlyWealthBuilder(subscriptions)">
+                      Subscribe to Swing Trade or Travesting Exclusive to access stock recommendations
+                    </span>
+                  </ion-note>
+                </span>
+              </p>
+            </div>
           <ion-card 
             *ngFor="let rec of recommendations" 
             class="recommendation-card"
@@ -326,28 +338,24 @@
               </div>
             </ion-card-content>
           </ion-card>
-        </div>
+          </div>
 
-        <!-- No Recommendations State -->
-        <div *ngIf="(stockRecommendations$ | async)?.length === 0" class="no-recommendations">
-          <ion-icon name="trending-up" class="no-rec-icon"></ion-icon>
-          <h3>No Stock Recommendations</h3>
-          <p *ngIf="(userSubscriptions$ | async) as subscriptions">
-            <span *ngIf="hasOnlyWealthBuilder(subscriptions); else subscribeMessage">
-              Upgrade to Swing Trade or Travesting Exclusive to receive expert stock recommendations.
-            </span>
-            <ng-template #subscribeMessage>
-              Subscribe to Swing Trade or Travesting Exclusive to receive expert stock recommendations.
-            </ng-template>
-          </p>
-          <ion-button color="primary" routerLink="/services">
-            <ion-icon name="card" slot="start"></ion-icon>
-            <span *ngIf="(userSubscriptions$ | async) as subscriptions">
-              <span *ngIf="hasOnlyWealthBuilder(subscriptions)">Upgrade Plans</span>
-              <span *ngIf="!hasOnlyWealthBuilder(subscriptions)">View Plans</span>
-            </span>
-          </ion-button>
+          <!-- No Recommendations State (only shown if user has purchased services but no recommendations) -->
+          <ng-template #noRecommendationsTemplate>
+            <div class="no-recommendations">
+              <ion-icon name="trending-up" class="no-rec-icon"></ion-icon>
+              <h3>No Stock Recommendations</h3>
+              <p>There are currently no stock recommendations available. Check back later for new recommendations.</p>
+            </div>
+          </ng-template>
         </div>
+      </div>
+      <ng-template #loadingSubscriptions>
+        <div class="loading-container">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Loading subscriptions...</p>
+        </div>
+      </ng-template>
     </div>
   </div>
 </ion-content>
