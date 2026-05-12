@@ -17,5 +17,6 @@ export const environment = {
     baseUrl: 'https://api.travestingmoney.com',
     redirectUrl: 'https://travesting-user.web.app/services' // Production redirect URL
   },
-  apiUrl: 'https://api.travestingmoney.com' // Backend API URL for agreement uploads
+  apiUrl: 'https://api.travestingmoney.com', // Backend API URL for agreement uploads
+  useSignSecure: true
 };

@@ -23,7 +23,9 @@ export const environment = {
     baseUrl: 'https://api.travestingmoney.com',
     redirectUrl: 'https://travesting-user.web.app/services' // Development redirect URL
   },
-  apiUrl: 'https://api.travestingmoney.com' // Backend API URL for agreement uploads
+  apiUrl: 'https://api.travestingmoney.com', // Backend API URL for agreement uploads
+  /** When true, agreements go through Sign Secure (server env USE_SIGNSECURE must match). */
+  useSignSecure: true
 };
 
 /*

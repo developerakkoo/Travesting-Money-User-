@@ -31,12 +31,19 @@ export interface UserProfile {
   subscriptionDetails: SubscriptionDetail[]; // New detailed subscription tracking
   isActive: boolean;
   lastLoginAt?: Date;
-  agreementUrls?: {
-    viewUrl: string;
-    downloadUrl: string;
-    fileName: string;
+  agreementUrls?: Array<{
+    viewUrl?: string;
+    downloadUrl?: string;
+    fileName?: string;
     generatedDate: Date;
-  }[];
+    serviceId?: string;
+    paymentId?: string;
+    orderId?: string;
+    envelopeId?: string;
+    signingStatus?: string;
+    actionUrl?: string;
+    signedAt?: Date;
+  }>;
 }
 
 export interface UserRegistrationData {
@@ -287,13 +294,17 @@ export class UserManagementService {
   async addAgreementUrl(
     uid: string,
     agreementData: {
-      viewUrl: string;
-      downloadUrl: string;
-      fileName: string;
+      viewUrl?: string;
+      downloadUrl?: string;
+      fileName?: string;
       generatedDate: Date;
       serviceId: string;
       paymentId?: string;
       orderId?: string;
+      envelopeId?: string;
+      signingStatus?: string;
+      actionUrl?: string;
+      signedAt?: Date;
     }
   ): Promise<void> {
     try {

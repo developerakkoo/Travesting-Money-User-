@@ -777,27 +777,8 @@ export class PdfGenerationService {
     });
     pdf.text(`Date: ${currentDate}`, 20, signatureStartY + 15);
     
-    // Add valid signature image and text
-    try {
-      const validImage = await this.loadValidImage();
-      console.log('Valid image loaded:', !!validImage);
-      if (validImage) {
-        // Add "SIGNATURE VALID" text in bold above the image
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(10);
-        pdf.text('SIGNATURE VALID', 20, signatureStartY + 30);
-        
-        // Add the valid checkmark image (use JPEG format since we compressed to JPEG)
-        pdf.addImage(validImage, 'JPEG', 20, signatureStartY + 35, 20, 20);
-        console.log('Valid image added to PDF');
-      } else {
-        pdf.text('Signature: _______________', 20, signatureStartY + 25);
-        console.log('Valid image not found, using text signature');
-      }
-    } catch (error) {
-      console.error('Error loading valid image:', error);
-      pdf.text('Signature: _______________', 20, signatureStartY + 25);
-    }
+    // Client e-sign is completed via Sign Secure (Aadhaar OTP); anchor text "Client Signature:" must match SIGNSECURE_SIGN_ANCHOR_TEXT on API.
+    pdf.text('Signature: _______________', 20, signatureStartY + 25);
     
     // Authorized signatory section (aligned with client section)
     pdf.setFont('helvetica', 'bold');
@@ -1002,19 +983,6 @@ export class PdfGenerationService {
       }
     } catch (error) {
       console.error('Error loading logo image:', error);
-    }
-    return null;
-  }
-
-  private async loadValidImage(): Promise<string | null> {
-    try {
-      const response = await this.http.get('/assets/valid.png', { responseType: 'blob' }).toPromise();
-      if (response) {
-        // Compress valid checkmark image: max 50x50px, JPEG quality 0.85
-        return await this.compressImage(response, 50, 50, 0.85);
-      }
-    } catch (error) {
-      console.error('Error loading valid image:', error);
     }
     return null;
   }
